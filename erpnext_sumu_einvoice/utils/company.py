@@ -66,8 +66,8 @@ def _api_error(prefix, exc):
     frappe.throw(prefix + "\n" + exc.user_message(), title=_("SUMU"))
 
 
-@frappe.whitelist()
-def sumu_test_connection(company):
+@frappe.whitelist(methods=["POST"])
+def sumu_test_connection(company: str):
     require_company_admin(company)
     client = get_sumu_client(company)
     try:
@@ -109,8 +109,8 @@ def onboarding_problems(doc, addr):
     return [label for value, label in checks if not value]
 
 
-@frappe.whitelist()
-def sumu_onboard_taxpayer(company):
+@frappe.whitelist(methods=["POST"])
+def sumu_onboard_taxpayer(company: str):
     require_company_admin(company)
     doc = frappe.get_doc("Company", company)
     if doc.get("sumu_taxpayer_id"):
@@ -163,8 +163,8 @@ def sumu_onboard_taxpayer(company):
     )
 
 
-@frappe.whitelist()
-def sumu_sync_taxpayer(company):
+@frappe.whitelist(methods=["POST"])
+def sumu_sync_taxpayer(company: str):
     require_company_admin(company)
     doc = frappe.get_doc("Company", company)
     vat = (doc.tax_id or "").strip().upper()
@@ -200,8 +200,8 @@ def sumu_sync_taxpayer(company):
     )
 
 
-@frappe.whitelist()
-def sumu_register_peppol(company, capabilities=None):
+@frappe.whitelist(methods=["POST"])
+def sumu_register_peppol(company: str, capabilities: str | list | None = None):
     require_company_admin(company)
     doc = frappe.get_doc("Company", company)
     if not doc.get("sumu_taxpayer_id"):
@@ -219,8 +219,8 @@ def sumu_register_peppol(company, capabilities=None):
     frappe.msgprint(_("Registered on Peppol: {0}.").format(", ".join(caps)), indicator="green", title=_("SUMU"))
 
 
-@frappe.whitelist()
-def sumu_offboard_peppol(company):
+@frappe.whitelist(methods=["POST"])
+def sumu_offboard_peppol(company: str):
     require_company_admin(company)
     doc = frappe.get_doc("Company", company)
     if not doc.get("sumu_taxpayer_id"):
@@ -234,8 +234,8 @@ def sumu_offboard_peppol(company):
     frappe.msgprint(_("Removed from Peppol. The company no longer receives e-invoices."), indicator="orange", title=_("SUMU"))
 
 
-@frappe.whitelist()
-def sumu_poll_changes(company):
+@frappe.whitelist(methods=["POST"])
+def sumu_poll_changes(company: str):
     require_company_admin(company)
     from erpnext_sumu_einvoice.tasks import poll_changes_for_company
 
@@ -246,8 +246,8 @@ def sumu_poll_changes(company):
     frappe.msgprint(_("{0} change(s) read from SUMU.").format(seen), indicator="green", title=_("SUMU"))
 
 
-@frappe.whitelist()
-def sumu_sync_hs_codes(company):
+@frappe.whitelist(methods=["POST"])
+def sumu_sync_hs_codes(company: str):
     require_company_admin(company)
     get_sumu_client(company)  # fail fast on missing key / consent
     frappe.enqueue(
@@ -265,8 +265,8 @@ def sumu_sync_hs_codes(company):
     )
 
 
-@frappe.whitelist()
-def sumu_sync_service_types(company):
+@frappe.whitelist(methods=["POST"])
+def sumu_sync_service_types(company: str):
     require_company_admin(company)
     from erpnext_sumu_einvoice.utils.codelist_sync import link_item_legacy_service_types, sync_service_types_from_sumu
 
@@ -290,8 +290,8 @@ def webhook_secret():
     return secret
 
 
-@frappe.whitelist()
-def sumu_register_webhook(company):
+@frappe.whitelist(methods=["POST"])
+def sumu_register_webhook(company: str):
     require_company_admin(company)
     url = webhook_url()
     host = (urlparse(url).hostname or "").lower()
@@ -327,8 +327,8 @@ def sumu_register_webhook(company):
     frappe.msgprint(_("Webhook {0}: {1}").format(action, url), indicator="green", title=_("SUMU"))
 
 
-@frappe.whitelist()
-def sumu_configure_api_key(company, api_key, environment="test"):
+@frappe.whitelist(methods=["POST"])
+def sumu_configure_api_key(company: str, api_key: str, environment: str = "test"):
     require_company_admin(company)
     doc = frappe.get_doc("Company", company)
     doc.sumu_environment = environment if environment in ("test", "live") else "test"
@@ -370,7 +370,7 @@ def setup_problems(company):
 
 
 @frappe.whitelist()
-def sumu_setup_status(company):
+def sumu_setup_status(company: str):
     require_company_admin(company)
     return setup_problems(company)
 
@@ -413,8 +413,8 @@ def _ensure_template(company, title, account, rate, is_default):
     return tpl.name, True
 
 
-@frappe.whitelist()
-def sumu_create_vat_templates(company):
+@frappe.whitelist(methods=["POST"])
+def sumu_create_vat_templates(company: str):
     """Create the Oman VAT accounts and templates: 5% (default), zero-rated, exempt."""
     require_company_admin(company)
     accounts = _vat_accounts(company)

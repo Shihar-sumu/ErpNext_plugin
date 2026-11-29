@@ -16,7 +16,7 @@ def derive_peppol_id(tax_id):
 
 
 @frappe.whitelist()
-def derive_peppol_id_for_ui(tax_id):
+def derive_peppol_id_for_ui(tax_id: str | None = None):
     return derive_peppol_id(tax_id)
 
 
@@ -75,8 +75,8 @@ def check_customer_on_peppol(customer_name, company=None):
     }
 
 
-@frappe.whitelist()
-def check_peppol_participant(customer=None, company=None, participant_id=None):
+@frappe.whitelist(methods=["POST"])
+def check_peppol_participant(customer: str | None = None, company: str | None = None, participant_id: str | None = None):
     from erpnext_sumu_einvoice.utils.permissions import require_invoice_access
 
     if not customer:

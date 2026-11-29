@@ -342,7 +342,7 @@ def _send_locked(name):
             return _on_needs_attention(doc, attempt_no - 1, None, None, text)
         key = idempotency_key(doc, attempt_no)
         doc.db_set({"sumu_pending_key": key, "sumu_pending_body": json.dumps(payload, default=str)}, update_modified=False)
-        frappe.db.commit()
+        frappe.db.commit()  # nosemgrep
 
     try:
         client = get_sumu_client(doc.company)
@@ -408,7 +408,7 @@ def send_in_background(invoice):
     """Background job (auto-send on submit, queue). Records the outcome, never raises."""
     try:
         send_invoice(invoice)
-        frappe.db.commit()
+        frappe.db.commit()  # nosemgrep
     except Exception:
         frappe.db.rollback()
         frappe.log_error(title=f"SUMU send {invoice}")

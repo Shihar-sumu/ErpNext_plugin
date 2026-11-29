@@ -6,7 +6,6 @@ import logging
 import time
 
 import frappe
-from frappe import _
 
 from erpnext_sumu_einvoice.sumu import SumuApiError
 from erpnext_sumu_einvoice.utils.company import get_sumu_client
@@ -25,11 +24,13 @@ HANDLED_EVENTS = {
 }
 
 
-@frappe.whitelist(allow_guest=True, methods=["POST"])
+# Guest endpoint by design: SUMU calls it without a session; every request is checked against the
+# HMAC signature (X-Sumu-Signature) before anything is read or written.
+@frappe.whitelist(allow_guest=True, methods=["POST"])  # nosemgrep
 def receive():
     """SUMU webhook endpoint: POST /api/method/erpnext_sumu_einvoice.api.webhook.receive"""
     body = handle_sumu_webhook()
-    frappe.db.commit()
+    frappe.db.commit()  # nosemgrep
     return body
 
 
@@ -54,7 +55,8 @@ def handle_sumu_webhook():
     if _is_duplicate(event_id):
         return _json_response(200, ok=True, duplicate=True)
 
-    frappe.set_user("Administrator")
+    # signature verified above: act as Administrator to update the invoice for SUMU
+    frappe.set_user("Administrator")  # nosemgrep
     event_log_name = _create_event_log(event_id, event_type, payload)
     try:
         state, message = _dispatch(event_type, data, event_id)

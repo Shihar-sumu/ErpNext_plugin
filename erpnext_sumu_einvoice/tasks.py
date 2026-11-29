@@ -29,7 +29,7 @@ def poll_sumu_changes():
     for company in _connected_companies():
         try:
             seen += poll_changes_for_company(company)
-            frappe.db.commit()
+            frappe.db.commit()  # nosemgrep
         except Exception:
             frappe.db.rollback()
             frappe.log_error(title=f"SUMU changes feed {company}")

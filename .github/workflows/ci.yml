@@ -1,0 +1,132 @@
+name: CI
+
+on:
+  push:
+    branches: [develop, version-15, version-16]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint and security scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install linters
+        run: pip install ruff semgrep
+
+      - name: Ruff
+        run: ruff check .
+
+      - name: Semgrep (Frappe rules and Python correctness)
+        run: |
+          git clone --depth 1 https://github.com/frappe/semgrep-rules.git /tmp/frappe-semgrep-rules
+          semgrep --config=/tmp/frappe-semgrep-rules/rules --config=r/python.lang.correctness \
+            --metrics=off --error --exclude .github .
+
+  tests:
+    name: Tests (ERPNext ${{ matrix.version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: version-15
+            python: "3.11"
+            node: "20"
+            mariadb: "10.6"
+          - version: version-16
+            python: "3.14"
+            node: "24"
+            mariadb: "11.8"
+
+    services:
+      mariadb:
+        image: mariadb:${{ matrix.mariadb }}
+        env:
+          MARIADB_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=10
+      redis-cache:
+        image: redis:7-alpine
+        ports:
+          - 13000:6379
+      redis-queue:
+        image: redis:7-alpine
+        ports:
+          - 11000:6379
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: System packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq mariadb-client
+          mariadb --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL character_set_server = 'utf8mb4'"
+          mariadb --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL collation_server = 'utf8mb4_unicode_ci'"
+
+      - name: Bench with Frappe and ERPNext (${{ matrix.version }})
+        working-directory: ${{ runner.temp }}
+        run: |
+          pip install -q frappe-bench
+          bench init --skip-redis-config-generation --skip-assets --frappe-branch ${{ matrix.version }} \
+            --python "$(which python)" frappe-bench
+          cd frappe-bench
+          bench get-app --skip-assets --branch ${{ matrix.version }} erpnext
+          bench get-app --skip-assets "$GITHUB_WORKSPACE/app"
+          bench setup requirements --dev
+        env:
+          CI: "Yes"
+
+      - name: Test site
+        working-directory: ${{ runner.temp }}/frappe-bench
+        run: |
+          bench set-config -g db_host 127.0.0.1
+          bench new-site --db-root-password root --admin-password admin \
+            --mariadb-user-host-login-scope='%' test_site
+          bench --site test_site install-app erpnext
+          bench --site test_site install-app erpnext_sumu_einvoice
+          bench --site test_site set-config allow_tests true
+        env:
+          CI: "Yes"
+
+      - name: Run tests
+        working-directory: ${{ runner.temp }}/frappe-bench
+        # SUMU_API_KEY / SUMU_TAXPAYER_ID are optional repository secrets. With them, the sandbox dry-run
+        # tests also run (SUMU only validates; nothing is issued). Without them those tests are skipped.
+        run: |
+          set +e
+          bench --site test_site run-tests --app erpnext_sumu_einvoice 2>&1 | tee test.log
+          # bench run-tests on v15 exits 0 even when tests fail, so check the summary line as well
+          grep -qE '^OK( |$)' test.log && ! grep -qE '^FAILED' test.log
+        env:
+          CI: "Yes"
+          SUMU_API_KEY: ${{ secrets.SUMU_API_KEY }}
+          SUMU_TAXPAYER_ID: ${{ secrets.SUMU_TAXPAYER_ID }}

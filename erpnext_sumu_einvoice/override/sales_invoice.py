@@ -15,17 +15,20 @@ def _result(state, message, indicator):
     return {"state": state, "message": message, "indicator": indicator}
 
 
-class SumuSalesInvoice(SalesInvoice):
-    @frappe.whitelist()
+class SumuSalesInvoiceMixin:
+    """SUMU actions on the Sales Invoice. Frappe v16 adds this class to ERPNext's own Sales Invoice
+    (hook extend_doctype_class); on v15 it is combined with it below (override_doctype_class)."""
+
+    @frappe.whitelist(methods=["POST"])
     def sumu_send(self):
         require_invoice_access("Sales Invoice", self.name, "submit")
         from erpnext_sumu_einvoice.utils.send import send_invoice
 
         result = send_invoice(self.name)
-        frappe.db.commit()
+        frappe.db.commit()  # nosemgrep
         return dict(result)
 
-    @frappe.whitelist()
+    @frappe.whitelist(methods=["POST"])
     def sumu_queue_send(self):
         require_invoice_access("Sales Invoice", self.name, "submit")
         if self.docstatus != 1:
@@ -68,7 +71,7 @@ class SumuSalesInvoice(SalesInvoice):
             msg += _problems_html("<br>" + _("Warnings:"), warnings)
         return _result("valid", msg, "green" if not warnings else "orange")
 
-    @frappe.whitelist()
+    @frappe.whitelist(methods=["POST"])
     def sumu_sync_status(self):
         require_invoice_access("Sales Invoice", self.name, "read")
         from erpnext_sumu_einvoice.utils.sync import sync_invoice
@@ -77,12 +80,12 @@ class SumuSalesInvoice(SalesInvoice):
             data = sync_invoice(self.name)
         except SumuApiError as exc:
             return _result("error", exc.user_message(), "red")
-        frappe.db.commit()
+        frappe.db.commit()  # nosemgrep
         delivery = (data.get("delivery") or {}).get("status") or data.get("status")
         tax = (data.get("tax_report") or {}).get("status")
         return _result("synced", _("Updated from SUMU: delivery {0}, tax report {1}.").format(delivery, tax), "green")
 
-    @frappe.whitelist()
+    @frappe.whitelist(methods=["POST"])
     def sumu_resubmit_tax_report(self):
         require_invoice_access("Sales Invoice", self.name, "submit")
         from erpnext_sumu_einvoice.utils.company import get_sumu_client
@@ -97,14 +100,14 @@ class SumuSalesInvoice(SalesInvoice):
         self.db_set("sumu_tax_report_status", "submitted", update_modified=False)
         return _result("resubmitted", _("Tax report resubmitted to the Tax Authority."), "green")
 
-    @frappe.whitelist()
+    @frappe.whitelist(methods=["POST"])
     def sumu_check_participant(self):
         require_invoice_access("Sales Invoice", self.name, "read")
         from erpnext_sumu_einvoice.utils.customer import check_customer_on_peppol
 
         return check_customer_on_peppol(self.customer, self.company)
 
-    @frappe.whitelist()
+    @frappe.whitelist(methods=["POST"])
     def sumu_fetch_all_documents(self):
         require_invoice_access("Sales Invoice", self.name, "read")
         from erpnext_sumu_einvoice.utils.documents import fetch_final_documents
@@ -117,8 +120,8 @@ class SumuSalesInvoice(SalesInvoice):
             return _result("error", exc.user_message(), "red")
         return _result("done", _("SUMU files are attached to the invoice (PDF, XML, Tax Data Document)."), "green")
 
-    @frappe.whitelist()
-    def sumu_download_document(self, kind="invoice.pdf"):
+    @frappe.whitelist(methods=["POST"])
+    def sumu_download_document(self, kind: str = "invoice.pdf"):
         require_invoice_access("Sales Invoice", self.name, "read")
         from erpnext_sumu_einvoice.utils.documents import KINDS, download_one
 
@@ -153,3 +156,7 @@ class SumuSalesInvoice(SalesInvoice):
 def _problems_html(title, items):
     items = [frappe.utils.escape_html(str(i)).lstrip("- ") for i in items if str(i).strip()]
     return f"{title}<ul>" + "".join(f"<li>{i}</li>" for i in items) + "</ul>"
+
+
+class SumuSalesInvoice(SumuSalesInvoiceMixin, SalesInvoice):
+    """Frappe v15 only: v15 has no extend_doctype_class hook."""

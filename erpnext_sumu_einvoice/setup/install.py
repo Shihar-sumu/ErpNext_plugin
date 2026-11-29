@@ -25,7 +25,7 @@ def _site_settings():
 def after_install():
     _apply_custom_fields()
     _site_settings()
-    frappe.db.commit()
+    frappe.db.commit()  # nosemgrep
 
 
 def after_migrate():

@@ -8,11 +8,11 @@ class SUMUInboundDocument(Document):
     pass
 
 
-@frappe.whitelist()
-def download_files(name):
+@frappe.whitelist(methods=["POST"])
+def download_files(name: str):
     return fetch_inbound_files(name)
 
 
-@frappe.whitelist()
-def create_purchase_invoice(name):
+@frappe.whitelist(methods=["POST"])
+def create_purchase_invoice(name: str):
     return create_draft_purchase_invoice(name)

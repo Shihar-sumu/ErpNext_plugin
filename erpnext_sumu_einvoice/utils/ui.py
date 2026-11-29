@@ -46,7 +46,7 @@ def _files(name):
 
 
 @frappe.whitelist()
-def invoice_card(name):
+def invoice_card(name: str):
     require_invoice_access("Sales Invoice", name, "read")
     doc = frappe.get_doc("Sales Invoice", name)
     company = frappe.db.get_value(
@@ -159,7 +159,7 @@ def invoice_card(name):
 
 
 @frappe.whitelist()
-def company_checklist(company):
+def company_checklist(company: str):
     require_company_admin(company)
     from erpnext_sumu_einvoice.utils.company import _vat_accounts
 
@@ -252,7 +252,7 @@ def company_checklist(company):
 
 
 @frappe.whitelist()
-def customer_status(customer):
+def customer_status(customer: str):
     require_invoice_access("Customer", customer, "read")
     from erpnext_sumu_einvoice.utils.payload import _missing_address_parts, address_payload, clean_vat, customer_address_doc
 
@@ -287,7 +287,7 @@ def customer_status(customer):
 
 
 @frappe.whitelist()
-def inbound_panel(name):
+def inbound_panel(name: str):
     require_invoice_access("SUMU Inbound Document", name, "read")
     doc = frappe.get_doc("SUMU Inbound Document", name)
     files = {}

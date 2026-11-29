@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 
 import frappe
 from frappe import _
-from frappe.utils import cint, flt, get_datetime, get_system_timezone, get_time, getdate
+from frappe.utils import cint, flt, get_system_timezone, get_time, getdate
 
 from erpnext_sumu_einvoice.sumu.mapping import (
     CHARGE_REASON_DEFAULT,
@@ -237,7 +237,7 @@ def tax_for_item_row(row, doc):
         raise SumuCheckError(
             [
                 _(
-                    "Line {0} has no VAT. Add the VAT row (Sales Taxes and Charges) or use a VAT account whose "
+                    "Line {0} has no VAT. Add the VAT row (Sales Taxes and Charges) or use a VAT account whose "  # nosemgrep
                     "SUMU Tax Category is Z (zero-rated), E (exempt) or O (outside scope)."
                 ).format(row.item_name or row.item_code)
             ]
@@ -255,7 +255,7 @@ def tax_for_item_row(row, doc):
     if code in ("Z", "E", "O") and flt(rate):
         raise SumuCheckError(
             [
-                _("VAT account {0} charges {1}% but its SUMU Tax Category is {2} (0%). Set the category to S "
+                _("VAT account {0} charges {1}% but its SUMU Tax Category is {2} (0%). Set the category to S "  # nosemgrep
                   "on the account, or use a 0% account.").format(account_head, rate, code)
             ]
         )

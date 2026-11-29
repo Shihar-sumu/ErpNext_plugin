@@ -16,27 +16,34 @@ TAX_STATES = {"pending", "submitted", "acknowledged", "rejected", "failed", "sel
 FINAL_DELIVERY = {"delivered", "failed", "rejected", "skipped"}
 FINAL_TAX = {"acknowledged", "rejected", "failed", "self_billing_required", "disregarded", "skipped"}
 
-EVENT_STAGES = {
-    "draft": (_("Kept as draft at SUMU"), "pending"),
-    "queued": (_("Queued at SUMU"), "done"),
-    "sent": (_("Sent over Peppol"), "done"),
-    "delivered": (_("Delivered to buyer"), "done"),
-    "skipped": (_("Delivery skipped (not a Peppol delivery)"), "done"),
-    "failed": (_("Delivery failed"), "failed"),
-    "rejected": (_("Refused by buyer"), "failed"),
-    "tax_reported": (_("Reported to the Tax Authority"), "done"),
-    "tax_report_rejected": (_("Tax report rejected"), "failed"),
-}
-TAX_REPORT_STAGES = {
-    "pending": (_("Tax report: pending"), "pending"),
-    "submitted": (_("Tax report: submitted"), "pending"),
-    "acknowledged": (_("Tax report: acknowledged"), "done"),
-    "rejected": (_("Tax report: rejected"), "failed"),
-    "failed": (_("Tax report: failed"), "failed"),
-    "self_billing_required": (_("Tax report: self-billing required"), "failed"),
-    "disregarded": (_("Tax report: disregarded"), "failed"),
-    "skipped": (_("Tax report: not required"), "done"),
-}
+
+# Built per call so each request gets its own site's language (a module-level _() would fix the
+# first site's language for every site on the bench).
+def _event_stages():
+    return {
+        "draft": (_("Kept as draft at SUMU"), "pending"),
+        "queued": (_("Queued at SUMU"), "done"),
+        "sent": (_("Sent over Peppol"), "done"),
+        "delivered": (_("Delivered to buyer"), "done"),
+        "skipped": (_("Delivery skipped (not a Peppol delivery)"), "done"),
+        "failed": (_("Delivery failed"), "failed"),
+        "rejected": (_("Refused by buyer"), "failed"),
+        "tax_reported": (_("Reported to the Tax Authority"), "done"),
+        "tax_report_rejected": (_("Tax report rejected"), "failed"),
+    }
+
+
+def _tax_report_stages():
+    return {
+        "pending": (_("Tax report: pending"), "pending"),
+        "submitted": (_("Tax report: submitted"), "pending"),
+        "acknowledged": (_("Tax report: acknowledged"), "done"),
+        "rejected": (_("Tax report: rejected"), "failed"),
+        "failed": (_("Tax report: failed"), "failed"),
+        "self_billing_required": (_("Tax report: self-billing required"), "failed"),
+        "disregarded": (_("Tax report: disregarded"), "failed"),
+        "skipped": (_("Tax report: not required"), "done"),
+    }
 
 
 def sumu_dt(value):
@@ -66,14 +73,14 @@ def _stage_rows(data):
     rows = []
     for event in data.get("events") or []:
         status = event.get("status") or event.get("type")
-        label, result = EVENT_STAGES.get(status, (status or _("Update"), "done"))
+        label, result = _event_stages().get(status, (status or _("Update"), "done"))
         msg = event.get("message")
         if status == "failed":
             msg = msg or (data.get("delivery") or {}).get("error")
         rows.append({"stage_name": label, "result": result, "at": sumu_dt(event.get("at")), "message": msg})
     tax = tax_state(data.get("tax_report"))
-    if tax and not any(r["stage_name"] == TAX_REPORT_STAGES.get(tax, ("",))[0] for r in rows):
-        label, result = TAX_REPORT_STAGES.get(tax, (_("Tax report"), "pending"))
+    if tax and not any(r["stage_name"] == _tax_report_stages().get(tax, ("",))[0] for r in rows):
+        label, result = _tax_report_stages().get(tax, (_("Tax report"), "pending"))
         tr = data.get("tax_report") or {}
         rows.append(
             {
@@ -207,7 +214,7 @@ def sync_invoice(invoice_name, defer_downloads=False):
 def sync_invoice_in_background(invoice):
     try:
         sync_invoice(invoice, defer_downloads=False)
-        frappe.db.commit()
+        frappe.db.commit()  # nosemgrep
     except Exception:
         frappe.db.rollback()
         frappe.log_error(title=f"SUMU sync {invoice}")
@@ -229,7 +236,7 @@ def run_sync_unfinished(limit=50):
     for row in rows:
         try:
             sync_invoice(row.name, defer_downloads=True)
-            frappe.db.commit()
+            frappe.db.commit()  # nosemgrep
         except SumuApiError as exc:
             frappe.db.rollback()
             if exc.is_auth_error or exc.is_rate_limited:

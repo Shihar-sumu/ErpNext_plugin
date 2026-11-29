@@ -1,0 +1,77 @@
+"""Checks that need no test data: VAT parsing, error kinds, status mapping, webhook signatures, UBL import."""
+
+import hashlib
+import hmac
+import json
+import time
+from pathlib import Path
+
+import frappe
+
+from erpnext_sumu_einvoice.tests.utils import SumuTestCase
+
+
+class TestHelpers(SumuTestCase):
+    def test_customer_vat_regex(self):
+        """T08 (C7)"""
+        from erpnext_sumu_einvoice.utils.customer import derive_peppol_id
+
+        self.assertEqual(derive_peppol_id("om 1212323233"), "0248:OM1212323233")
+        self.assertIsNone(derive_peppol_id("12345"))
+
+    def test_conflict_kinds(self):
+        """T05 / T16"""
+        from erpnext_sumu_einvoice.sumu import SumuApiError
+
+        msg = "Request with this key is still in progress, retry shortly"
+        self.assertEqual(SumuApiError(409, message=msg).conflict_kind(), "in_progress")
+        msg = "Idempotency-Key used for a different request"
+        self.assertEqual(SumuApiError(409, message=msg).conflict_kind(), "key_mismatch")
+        self.assertEqual(SumuApiError(409, message="Invoice number already used").conflict_kind(), "number_used")
+        self.assertTrue(SumuApiError(503).is_retryable)
+        self.assertFalse(SumuApiError(400).is_retryable)
+
+    def test_tax_state(self):
+        """T18 (H8)"""
+        from erpnext_sumu_einvoice.utils.sync import tax_state
+
+        self.assertEqual(tax_state({"status": "acknowledged", "type": "disregard"}), "disregarded")
+        self.assertEqual(tax_state({"status": "failed"}), "failed")
+        self.assertEqual(tax_state({"status": "acknowledged", "type": "submit"}), "acknowledged")
+
+    def test_utc_to_local(self):
+        """T20 (L4)"""
+        from erpnext_sumu_einvoice.utils.sync import sumu_dt
+
+        if frappe.utils.get_system_timezone() == "Asia/Muscat":
+            self.assertEqual(str(sumu_dt("2026-11-24T07:48:05.123Z")), "2026-11-24 11:48:05")
+
+    def test_ubl_import(self):
+        from erpnext_sumu_einvoice.utils.ubl_import import parse_ubl
+
+        parsed = parse_ubl((Path(__file__).parent / "data" / "pint_om_invoice.xml").read_bytes())
+        self.assertEqual(parsed["invoice_number"], "SUP-2026-0042")
+        self.assertEqual(parsed["supplier_vat"], "OM1100000001")
+        self.assertTrue(parsed["is_pint_om"])
+        self.assertEqual(len(parsed["lines"]), 1)
+        self.assertEqual(parsed["lines"][0]["qty"], 2.0)
+        self.assertEqual(parsed["lines"][0]["rate"], 5.0)
+
+
+class TestWebhookSignature(SumuTestCase):
+    """T13 (H1)"""
+
+    @staticmethod
+    def sign(body, secret, ts=None):
+        ts = str(int(ts or time.time()))
+        mac = hmac.new(secret.encode(), f"{ts}.".encode() + body, hashlib.sha256).hexdigest()
+        return f"t={ts},v1={mac}"
+
+    def test_signature(self):
+        from erpnext_sumu_einvoice.api.webhook import _verify_signature
+
+        body = json.dumps({"id": "evt_1", "type": "transaction.delivered"}).encode()
+        self.assertTrue(_verify_signature(body, self.sign(body, "s3cret"), "s3cret"))
+        self.assertFalse(_verify_signature(body, self.sign(body, "wrong"), "s3cret"))
+        self.assertFalse(_verify_signature(body, self.sign(body, "s3cret", time.time() - 600), "s3cret"))
+        self.assertFalse(_verify_signature(body + b" ", self.sign(body, "s3cret"), "s3cret"))

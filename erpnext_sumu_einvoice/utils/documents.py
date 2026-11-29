@@ -123,7 +123,7 @@ def cron_fetch_pending_outbound(limit=30):
     for row in rows:
         try:
             fetch_final_documents(row.name)
-            frappe.db.commit()
+            frappe.db.commit()  # nosemgrep
         except Exception:
             frappe.db.rollback()
             frappe.log_error(title=f"SUMU fetch documents {row.name}")

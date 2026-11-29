@@ -1,4 +1,4 @@
-# bench --site <site> execute erpnext_sumu_einvoice.setup.verify_dry_run.run
+# bench --site <site> execute erpnext_sumu_einvoice.devtools.verify_dry_run.run
 import json
 
 import frappe

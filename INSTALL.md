@@ -1,6 +1,6 @@
 # Installing SUMU E-Invoicing on ERPNext
 
-This app is `erpnext_sumu_einvoice`. You need ERPNext on a normal Frappe bench (or the Docker setup below), Python 3.10+, and the `requests` package in the bench virtualenv. SUMU’s own API docs live at [docs.joinsumu.com](https://docs.joinsumu.com).
+This app is `erpnext_sumu_einvoice`. It supports **ERPNext v15 and v16** (branches `version-15` and `version-16`; `develop` follows v16). You need ERPNext on a normal Frappe bench (or the Docker setup below). SUMU’s own API docs live at [docs.joinsumu.com](https://docs.joinsumu.com).
 
 You’ll also want a SUMU account (sandbox or live), Oman company details filled in reasonably well (VAT, CR, address, OMR), and the bench scheduler actually running—most of the integration is background jobs, not just buttons in Desk. For real webhooks in production, SUMU has to reach your site over HTTPS; on localhost you’ll use polling or a tunnel.
 
@@ -10,11 +10,9 @@ From the bench root:
 
 ```bash
 cd /path/to/frappe-bench
-bench get-app /path/to/erpnext_sumu_einvoice
-./env/bin/pip install -q requests
+bench get-app https://github.com/Shihar-sumu/ErpNext_plugin --branch version-16   # or version-15
 bench --site yoursite.com install-app erpnext_sumu_einvoice
-bench build --app erpnext_sumu_einvoice
-bench --site yoursite.com clear-cache
+bench --site yoursite.com migrate
 bench restart
 ```
 
@@ -132,24 +130,24 @@ are not final, download PDF / XML / Tax Data Document. Weekly: HS codes and serv
 errors (network, 5xx, 429) are retried after 5, 15, 60 minutes with the same Idempotency-Key and body, and stop
 after 5 failures; 4xx answers are never retried automatically.
 
-## Sandbox helpers
+## Developer tools (sandbox only)
 
-Ten demo invoices tagged `SUMU-SAMPLE` in remarks:
+These live in `erpnext_sumu_einvoice/devtools` and are not needed in production. Ten demo invoices tagged `SUMU-SAMPLE` in remarks:
 
 ```bash
-bench --site yoursite.com execute erpnext_sumu_einvoice.setup.sample_invoices.create --kwargs '{"skip_existing": true}'
+bench --site yoursite.com execute erpnext_sumu_einvoice.devtools.sample_invoices.create --kwargs '{"skip_existing": true}'
 ```
 
 Quick dry-run on the newest sample:
 
 ```bash
-bench --site yoursite.com execute erpnext_sumu_einvoice.setup.verify_dry_run.run
+bench --site yoursite.com execute erpnext_sumu_einvoice.devtools.verify_dry_run.run
 ```
 
 Broader smoke test (UBL → purchase invoice, stages, etc.):
 
 ```bash
-bench --site yoursite.com execute erpnext_sumu_einvoice.setup.verify_v12.run
+bench --site yoursite.com execute erpnext_sumu_einvoice.devtools.verify_v12.run
 ```
 
 ## When something’s wrong

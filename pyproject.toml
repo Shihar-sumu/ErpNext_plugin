@@ -6,6 +6,7 @@ authors = [
 description = "Oman Fawtara e-invoicing over Peppol through the SUMU API for ERPNext"
 requires-python = ">=3.10"
 readme = "README.md"
+license = { file = "LICENSE" }
 dynamic = ["version"]
 dependencies = []
 
@@ -13,5 +14,17 @@ dependencies = []
 requires = ["flit_core >=3.4,<4"]
 build-backend = "flit_core.buildapi"
 
-[tool.bench.dev-dependencies]
-erpnext_sumu_einvoice = []
+[tool.bench.frappe-dependencies]
+frappe = ">=15.0.0,<17.0.0"
+erpnext = ">=15.0.0,<17.0.0"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["F", "E9", "W6", "B006", "B904"]
+ignore = ["F403", "F405"]
+
+[tool.ruff.lint.per-file-ignores]
+"erpnext_sumu_einvoice/devtools/*" = ["E402"]

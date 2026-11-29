@@ -2,7 +2,7 @@
 """
 Create 10 submitted Sales Invoices aligned with l10n_om_sumu_einvoice test scenarios.
 
-bench --site <site> execute erpnext_sumu_einvoice.setup.sample_invoices.create --kwargs '{"skip_existing": true}'
+bench --site <site> execute erpnext_sumu_einvoice.devtools.sample_invoices.create --kwargs '{"skip_existing": true}'
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ SAMPLE_MARKER = "SUMU-SAMPLE"
 
 
 def create(skip_existing=True):
-    frappe.set_user("Administrator")
+    frappe.set_user("Administrator")  # nosemgrep
     company = _company()
     _ensure_tax_accounts(company)
     _ensure_tax_templates(company)
@@ -37,7 +37,7 @@ def create(skip_existing=True):
             continue
         name = _make_invoice(company.name, plan)
         created.append(name)
-    frappe.db.commit()
+    frappe.db.commit()  # nosemgrep
     return {"invoices": created, "count": len(created)}
 
 

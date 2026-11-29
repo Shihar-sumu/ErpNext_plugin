@@ -1,38 +1,60 @@
 # SUMU E-Invoicing for ERPNext
 
-Oman Fawtara e-invoicing over Peppol through the [SUMU API](https://docs.joinsumu.com), for ERPNext.
+Send Oman Fawtara e-invoices from ERPNext over Peppol, through [SUMU](https://joinsumu.com).
 
-Feature parity with the Odoo module `l10n_om_sumu_einvoice`:
+When you submit a Sales Invoice, the app sends it to SUMU. SUMU builds the Oman PINT invoice, delivers it
+to the buyer over Peppol and reports it to the Oman Tax Authority. ERPNext shows the result on the invoice,
+and supplier invoices sent to you arrive as draft Purchase Invoices.
 
-- Company onboarding as a SUMU taxpayer and Peppol registration
-- Send Sales Invoices and Credit Notes to SUMU (with idempotency and duplicate protection)
-- Fawtara status tracking (delivery + tax report), XML/PDF downloads, QR from PDF
-- Signed webhooks at `/api/method/erpnext_sumu_einvoice.api.webhook.receive` plus a changes feed every 5 minutes
-- Inbound Peppol documents → draft Purchase Invoices
-- Oman HS code and UNGM service type lists synced from SUMU (`HS_CODE`, `SERVICE_TYPE`)
-- Peppol participant lookup on customers
+**Works with ERPNext v15 and v16** (Frappe v15 and v16). You need a SUMU account and API key:
+[joinsumu.com](https://joinsumu.com).
+
+## Features
+
+- Company onboarding as a SUMU taxpayer and Peppol registration, with a setup checklist on the Company
+- Sales Invoices and credit notes sent on submit (or by hand, one by one or in bulk), with duplicate
+  protection and automatic retries
+- Checks before sending: missing VAT, HS codes, buyer address, wrong VAT category, totals that would differ
+  from the books
+- Fawtara status on every invoice (delivery and tax report), with SUMU's PDF, invoice XML and Tax Data
+  Document attached
+- Late B2B invoices kept as drafts at SUMU, with the reason shown and a clear way to fix them
+- Signed webhooks plus a changes feed every 5 minutes, so statuses stay up to date
+- Inbound Peppol documents turned into draft Purchase Invoices
+- Oman HS code and service type lists synced from SUMU
+- Peppol participant check on customers
 
 ## Install
 
-See [INSTALL.md](./INSTALL.md) for bench and Docker setup, configuration, and the usual footguns.
-
-Minimal version:
-
 ```bash
-cd $PATH_TO_BENCH
-bench get-app /path/to/erpnext_sumu_einvoice
-./env/bin/pip install requests
+cd /path/to/frappe-bench
+bench get-app https://github.com/Shihar-sumu/ErpNext_plugin --branch version-16   # or version-15
 bench --site yoursite install-app erpnext_sumu_einvoice
-bench build --app erpnext_sumu_einvoice
+bench --site yoursite migrate
 bench restart
 ```
 
-Then Company → SUMU E-Invoicing: API key, consent, Save, Test Connection, Onboard or Sync Taxpayer. See [INSTALL.md](./INSTALL.md).
+Then open **Company → SUMU E-Invoicing**: enter the API key, tick *Allow sending data to SUMU*, save, and
+follow the setup checklist. [INSTALL.md](./INSTALL.md) has the details, Docker setup and troubleshooting.
 
-## Version 1.3.0
+On Frappe Cloud, install it from the Marketplace.
 
-Tested end to end against the SUMU sandbox on 24 Nov 2026 (see `../TICKETS.md`): B2B and B2C invoices,
-line and invoice discounts, VAT-inclusive prices, freight, credit notes, late invoices (draft at SUMU),
-status sync, documents, cancel lock, queue and retries, permissions, webhooks, inbound → Purchase Invoice.
+## Development
 
-After upgrade: `bench --site <site> migrate`, clear cache, restart workers, hard refresh Desk.
+Tests run with the standard Frappe test runner and create their own test company and data:
+
+```bash
+bench --site test_site set-config allow_tests true
+bench --site test_site run-tests --app erpnext_sumu_einvoice
+```
+
+With `SUMU_API_KEY` and `SUMU_TAXPAYER_ID` set, the sandbox dry-run tests also run (SUMU validates the
+invoices; nothing is issued). CI runs lint, Frappe's Semgrep rules and the tests on v15 and v16.
+
+## Support
+
+support@joinsumu.com · [joinsumu.com](https://joinsumu.com)
+
+## License
+
+MIT, see [LICENSE](./LICENSE).

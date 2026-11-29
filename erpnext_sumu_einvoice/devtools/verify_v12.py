@@ -1,4 +1,4 @@
-# bench --site <site> execute erpnext_sumu_einvoice.setup.verify_v12.run
+# bench --site <site> execute erpnext_sumu_einvoice.devtools.verify_v12.run
 """Dry-run sample invoice, UBL→PI smoke test, optional sync/stages."""
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ def run():
     if not inv_name:
         inv_name = frappe.db.get_value("Sales Invoice", {"docstatus": 1}, "name", order_by="creation desc")
     if not inv_name:
-        frappe.throw("No submitted Sales Invoice found.")
+        frappe.throw(frappe._("No submitted Sales Invoice found."))
 
     doc = frappe.get_doc("Sales Invoice", inv_name)
     out["invoice"] = inv_name

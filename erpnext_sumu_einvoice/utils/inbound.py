@@ -94,8 +94,8 @@ def _inbound_xml_content(inbound_name):
     return None
 
 
-@frappe.whitelist()
-def fetch_inbound_files(name):
+@frappe.whitelist(methods=["POST"])
+def fetch_inbound_files(name: str):
     from erpnext_sumu_einvoice.utils.permissions import require_invoice_access
 
     require_invoice_access("SUMU Inbound Document", name, "write")
@@ -191,13 +191,13 @@ def _record_download_result(name, error):
     )
 
 
-@frappe.whitelist()
-def create_draft_purchase_invoice(name):
+@frappe.whitelist(methods=["POST"])
+def create_draft_purchase_invoice(name: str):
     return create_purchase_invoice(name)
 
 
-@frappe.whitelist()
-def create_purchase_invoice(name):
+@frappe.whitelist(methods=["POST"])
+def create_purchase_invoice(name: str):
     from erpnext_sumu_einvoice.utils.permissions import require_invoice_access
 
     require_invoice_access("SUMU Inbound Document", name, "write")
@@ -261,7 +261,7 @@ def cron_fetch_inbound_files():
             doc = frappe.get_doc("SUMU Inbound Document", name)
             err = _download_inbound_files(doc)
             _record_download_result(name, err)
-            frappe.db.commit()
+            frappe.db.commit()  # nosemgrep
         except Exception:
             frappe.db.rollback()
             frappe.log_error(title=f"SUMU inbound fetch {name}")

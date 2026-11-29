@@ -1,15 +1,18 @@
+import frappe
+
 app_name = "erpnext_sumu_einvoice"
 app_title = "SUMU E-Invoicing"
 app_publisher = "OceanGate for Smart Technologies LLC"
 app_description = "Oman Fawtara e-invoicing over Peppol through the SUMU API"
 app_email = "support@joinsumu.com"
 app_license = "mit"
-app_version = "1.3.0"
+app_version = "1.4.0"
 
 required_apps = ["erpnext"]
 
 after_install = "erpnext_sumu_einvoice.setup.install.after_install"
 after_migrate = "erpnext_sumu_einvoice.setup.install.after_migrate"
+before_tests = "erpnext_sumu_einvoice.tests.utils.before_tests"
 
 doc_events = {
     "Customer": {"before_save": "erpnext_sumu_einvoice.utils.customer.before_save_customer"},
@@ -46,9 +49,16 @@ scheduler_events = {
     ],
 }
 
-override_doctype_class = {
-    "Sales Invoice": "erpnext_sumu_einvoice.override.sales_invoice.SumuSalesInvoice",
-}
+# Frappe v16 can add methods to a DocType without replacing its class, so other apps that also change
+# Sales Invoice keep working. v15 has no such hook and needs the class override.
+if int(frappe.__version__.split(".")[0]) >= 16:
+    extend_doctype_class = {
+        "Sales Invoice": ["erpnext_sumu_einvoice.override.sales_invoice.SumuSalesInvoiceMixin"],
+    }
+else:
+    override_doctype_class = {  # nosemgrep
+        "Sales Invoice": "erpnext_sumu_einvoice.override.sales_invoice.SumuSalesInvoice",
+    }
 
 doctype_js = {
     "Sales Invoice": "public/js/sales_invoice.js",

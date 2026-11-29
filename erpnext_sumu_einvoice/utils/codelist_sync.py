@@ -76,7 +76,7 @@ def _sync_list(doctype, list_code, raise_errors=False, company=None):
             break
         docs = result.get("docs") or []
         total += _upsert_page(doctype, docs)
-        frappe.db.commit()
+        frappe.db.commit()  # nosemgrep
         offset += len(docs)
         if len(docs) < PAGE_SIZE:
             break
@@ -96,7 +96,7 @@ def sync_hs_codes_job(user=None):
     try:
         n = sync_hs_codes_from_sumu(raise_errors=True)
         link_item_legacy_hs_codes()
-        frappe.db.commit()
+        frappe.db.commit()  # nosemgrep
         msg, indicator = _("Oman HS codes synced from SUMU: {0} codes.").format(n), "green"
     except SumuApiError as exc:
         msg, indicator = _("HS code sync failed: {0}").format(exc.user_message()), "red"

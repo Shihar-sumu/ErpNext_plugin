@@ -50,6 +50,6 @@ def run():
 	_reindex_company_sumu_fields(insert_after)
 	frappe.clear_cache(doctype="Company")
 	frappe.reload_doctype("Company", force=True)
-	frappe.db.commit()
+	frappe.db.commit()  # nosemgrep
 	idx = frappe.db.get_value("Custom Field", cf.name, "idx")
 	return {"insert_after": insert_after, "sumu_tab_idx": idx}

@@ -10,6 +10,9 @@ app_version = "1.4.1"
 
 required_apps = ["erpnext"]
 
+# {{ sumu_fawtara_qr(doc) }} in any Sales Invoice print format (the "SUMU Tax Invoice" format uses it)
+jinja = {"methods": ["erpnext_sumu_einvoice.utils.print_qr.sumu_fawtara_qr"]}
+
 after_install = "erpnext_sumu_einvoice.setup.install.after_install"
 after_migrate = "erpnext_sumu_einvoice.setup.install.after_migrate"
 before_tests = "erpnext_sumu_einvoice.tests.utils.before_tests"
@@ -34,8 +37,11 @@ fixtures = [
 
 scheduler_events = {
     "cron": {
-        "*/5 * * * *": [
+        # every minute: retries must fit SUMU's 1-hour B2B window (the query only reads queued invoices)
+        "* * * * *": [
             "erpnext_sumu_einvoice.tasks.send_queued_invoices",
+        ],
+        "*/5 * * * *": [
             "erpnext_sumu_einvoice.tasks.poll_sumu_changes",
         ],
         "*/15 * * * *": [

@@ -12,7 +12,7 @@ and supplier invoices sent to you arrive as draft Purchase Invoices.
 ## Features
 
 - Company onboarding as a SUMU taxpayer and Peppol registration, with a setup checklist on the Company
-- Sales Invoices and credit notes sent on submit (or by hand, one by one or in bulk), with duplicate
+- Sales Invoices and credit notes sent on submit (or by hand, one at a time), with duplicate
   protection and automatic retries
 - Checks before sending: missing VAT, HS codes, buyer address, wrong VAT category, totals that would differ
   from the books

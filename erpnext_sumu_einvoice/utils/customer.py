@@ -71,7 +71,7 @@ def check_customer_on_peppol(customer_name, company=None):
             "{0} ({1}) is not on Peppol. B2B invoices to this customer are still reported to the Tax Authority; "
             "SUMU delivers them through its fallback address."
         ).format(customer.name, participant)
-        + (" " + data.get("reason") if data.get("reason") else ""),
+        + (" " + data.get("reason") if data.get("reason") and "SML" not in data.get("reason") else ""),
     }
 
 
@@ -86,8 +86,19 @@ def check_peppol_participant(customer: str | None = None, company: str | None = 
 
 
 def before_save_customer(doc, method=None):
-    if (doc.get("sumu_peppol_id") or "").strip():
-        doc.sumu_peppol_id = doc.sumu_peppol_id.strip()
+    current = (doc.get("sumu_peppol_id") or "").strip()
+    if not doc.is_new() and doc.has_value_changed("tax_id"):
+        old = doc.get_doc_before_save()
+        old_derived = derive_peppol_id(old.get("tax_id")) if old else None
+        # The Peppol ID was derived from the old VAT number (or empty): follow the new VAT number, and
+        # forget the old Peppol check. A Peppol ID typed by hand that isn't the VAT-based one is kept.
+        if not current or current == old_derived:
+            doc.sumu_peppol_id = derive_peppol_id(doc.get("tax_id")) or ""
+            doc.sumu_peppol_registered = 0
+            doc.sumu_peppol_checked_on = None
+            return
+    if current:
+        doc.sumu_peppol_id = current
         return
     peppol = derive_peppol_id(doc.get("tax_id"))
     if peppol:

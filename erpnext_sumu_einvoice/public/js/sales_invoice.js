@@ -86,13 +86,105 @@
     }
 
     function do_fix(frm, fix) {
+        if (fix.action === "now_time") {
+            // today's date first (ERPNext asks for a confirmation when the box is unticked on an older date);
+            // set_value lets ERPNext recalculate the due date from the payment terms
+            const today = frappe.datetime.get_today();
+            return frm.set_value("posting_date", today)
+                .then(() => frm.set_value("posting_time", frappe.datetime.now_time()))
+                .then(() => frm.set_value("set_posting_time", 0))
+                .then(() => new Promise((r) => setTimeout(r, 800)))
+                .then(() => {
+                    if (frm.doc.due_date && frm.doc.due_date < today) return frm.set_value("due_date", today);
+                })
+                .then(() => frm.save());
+        }
+        if (fix.action === "new_address") {
+            // same mechanism as the customer's own "New Address" button: the address gets linked to it
+            frappe.dynamic_link = { doc: { doctype: "Customer", name: fix.customer }, fieldname: "name", doctype: "Customer" };
+            return frappe.new_doc("Address", { address_title: fix.customer, address_type: "Billing", country: "Oman" });
+        }
         if (fix.route) {
             const route = fix.route.slice();
             if (route[2] === null) route[2] = frm.doc.company;
-            frappe.set_route(...route);
+            const p = frappe.set_route(...route);
+            if (fix.field) {
+                Promise.resolve(p).then(() => setTimeout(() => {
+                    if (window.cur_frm && cur_frm.fields_dict[fix.field]) cur_frm.scroll_to_field(fix.field);
+                }, 900));
+            }
         } else if (fix.field) {
             frm.scroll_to_field(fix.field);
         }
+    }
+
+    function cancel_and_amend(frm) {
+        // Frappe asks "Permanently cancel?" itself; then the amended copy opens
+        frm.savecancel(null, () => {
+            frm.amend_doc();
+            frappe.show_alert({
+                message: __("Amended copy: it gets the current date and time when you save. Save and submit it to send it to SUMU."),
+                indicator: "blue",
+            }, 10);
+        });
+    }
+
+    // --- status without realtime: re-read the card for a while (a broken socket must not leave it stale)
+    function stop_polling(frm) {
+        (frm._sumu_timers || []).forEach((t) => clearTimeout(t));
+        frm._sumu_timers = [];
+    }
+
+    function start_polling(frm, card) {
+        stop_polling(frm);
+        if (!card || !card.polling || frm.doc.docstatus !== 1) return;
+        const key = JSON.stringify([card.title, card.transaction_id]);
+        const sending = !card.transaction_id;
+        // while sending: re-read the invoice; once sent: ask SUMU (quietly) for the delivery/report status
+        const delays = sending ? [4, 8, 12, 20, 30, 45] : [20, 60, 150];
+        delays.forEach((sec) => {
+            frm._sumu_timers.push(setTimeout(() => {
+                if (window.cur_frm !== frm || frm.is_dirty()) return;
+                const read = sending
+                    ? Promise.resolve()
+                    : frappe.call({ method: "run_doc_method", args: { dt: frm.doctype, dn: frm.docname, method: "sumu_sync_status" } }).catch(() => {});
+                read.then(() => frappe.call({ method: "erpnext_sumu_einvoice.utils.ui.invoice_card", args: { name: frm.docname } }))
+                    .then((r) => {
+                        const c = r && r.message;
+                        if (c && JSON.stringify([c.title, c.transaction_id]) !== key) frm.reload_doc();
+                    });
+            }, sec * 1000));
+        });
+    }
+
+    function sumu_pdf_file(frm) {
+        return (frm.get_files() || []).find((f) => /^SUMU-invoice-.*\.pdf$/i.test(f.file_name || ""));
+    }
+
+    function setup_email(frm) {
+        // E-mail the official SUMU PDF (with the Fawtara QR) instead of ERPNext's own print, once it exists.
+        const pdf = sumu_pdf_file(frm);
+        if (!pdf || frm._sumu_email_set) return;
+        frm._sumu_email_set = true;
+        const original = frm.email_doc.bind(frm);
+        frm.email_doc = function (message, opts) {
+            const composer = original(message, opts);
+            const pick = () => {
+                if (!composer.dialog) return setTimeout(pick, 150);
+                const f = composer.dialog.fields_dict;
+                f.attach_document_print && f.attach_document_print.set_value(0);
+                if (composer.selected_attachments !== undefined || composer.render_attachment_rows) {
+                    composer.selected_attachments = composer.selected_attachments || new Set();
+                    composer.selected_attachments.add(pdf.name);
+                    composer.render_attachment_rows && composer.render_attachment_rows();
+                }
+                // older Frappe: one checkbox per attachment
+                $(f.select_attachments && f.select_attachments.wrapper)
+                    .find(`input[data-file-name="${pdf.name}"]`).prop("checked", true);
+            };
+            setTimeout(pick, 200);
+            return composer;
+        };
     }
 
     function render(frm, card) {
@@ -106,16 +198,19 @@
             <div class="sumu-head"><span class="sumu-brand">${__("SUMU e-invoice")}</span></div>
             <div class="sumu-head" style="margin-top:6px"><span class="sumu-dot ${colour}"></span>
             <span class="sumu-title">${esc(card.title)}</span><span class="sumu-action"></span></div>`;
-        if (card.problems && card.problems.length) {
+        const items = (card.problems || []).map((p) => Object.assign({ mark: "✕" }, p))
+            .concat((card.warnings || []).map((w) => Object.assign({ mark: "!" }, w)));
+        if (items.length) {
             html += `<ul class="sumu-problems">`;
-            card.problems.forEach((p, i) => {
-                html += `<li><span class="x">✕</span><span class="t">${esc(p.text)}</span>${
+            items.forEach((p, i) => {
+                html += `<li><span class="x"${p.mark === "!" ? ' style="color:var(--orange-500,#ea580c)"' : ""}>${p.mark}</span><span class="t">${esc(p.text)}</span>${
                     p.fix ? `<button class="btn btn-xs btn-default sumu-fix" data-i="${i}">${esc(p.fix.label)}</button>` : ""
                 }</li>`;
             });
             html += `</ul>`;
         } else if (card.error && ["orange", "red"].includes(colour)) {
             html += `<div class="sumu-msg">${esc(card.error)}</div>`;
+            if (card.error_fix) html += `<div style="margin-top:8px"><button class="btn btn-xs btn-default sumu-error-fix">${esc(card.error_fix.label)}</button></div>`;
         }
         if (card.transaction_id && frm.doc.docstatus === 1) {
             html += `<div class="sumu-meta"><a class="sumu-open-tab">${__("Fawtara details")} →</a></div>`;
@@ -129,12 +224,14 @@
             send: [__("Send to SUMU"), "btn-primary", () => call(frm, "sumu_send", __("Sending to SUMU…"), __("Send to SUMU"))],
             refresh: [__("Refresh"), "btn-default", () => call(frm, "sumu_sync_status", __("Reading from SUMU…"), __("SUMU status"))],
             refresh_page: [__("Refresh"), "btn-default", () => frm.reload_doc()],
+            amend: [__("Cancel & amend"), "btn-primary", () => cancel_and_amend(frm)],
         };
         const a = actions[card.action];
         if (a && frm.doc.docstatus === 1) {
             $(`<button class="btn btn-sm ${a[1]}">${a[0]}</button>`).on("click", a[2]).appendTo($card.find(".sumu-action"));
         }
-        $card.find(".sumu-fix").on("click", (e) => do_fix(frm, card.problems[$(e.currentTarget).data("i")].fix));
+        $card.find(".sumu-fix").on("click", (e) => do_fix(frm, items[$(e.currentTarget).data("i")].fix));
+        $card.find(".sumu-error-fix").on("click", () => do_fix(frm, card.error_fix));
         $card.find(".sumu-open-tab").on("click", () => frm.scroll_to_field("sumu_panel_html"));
         render_panel(frm, card);
     }
@@ -174,7 +271,7 @@
             });
             html += `</div>`;
         }
-        if (card.error && ["orange", "red"].includes(colour)) html += `<div class="sumu-msg">${esc(card.error)}</div>`;
+        if ((card.detail || card.error) && ["orange", "red"].includes(colour)) html += `<div class="sumu-msg">${esc(card.detail || card.error)}</div>`;
         if (d.tax_report_reason) html += `<div class="sumu-msg">${esc(d.tax_report_reason)}</div>`;
         const short = (v) => (v ? esc(v.slice(0, 8)) + "…" : "");
         const type = (card.transaction_type === "b2c" ? __("B2C · Simplified") : __("B2B")) + " · " + esc(d.invoice_type || "");
@@ -202,6 +299,7 @@
         const btn = $w.find(".sumu-panel-action");
         if (card.action === "refresh") $(`<button class="btn btn-sm btn-default">${__("Refresh")}</button>`).on("click", () => call(frm, "sumu_sync_status", __("Reading from SUMU…"), __("SUMU status"))).appendTo(btn);
         if (card.action === "send") $(`<button class="btn btn-sm btn-primary">${__("Send to SUMU")}</button>`).on("click", () => call(frm, "sumu_send", __("Sending to SUMU…"), __("Send to SUMU"))).appendTo(btn);
+        if (card.action === "amend") $(`<button class="btn btn-sm btn-primary">${__("Cancel & amend")}</button>`).on("click", () => cancel_and_amend(frm)).appendTo(btn);
         $w.find("button[data-f]").on("click", (e) => window.open(files[$(e.currentTarget).data("f")], "_blank"));
         $w.find(".sumu-details").on("click", () => show_record(frm));
         $w.find(".sumu-log").on("click", () => frappe.set_route("List", "SUMU Submission Attempt", { sales_invoice: frm.doc.name }));
@@ -215,7 +313,10 @@
         }
         frappe
             .call({ method: "erpnext_sumu_einvoice.utils.ui.invoice_card", args: { name: frm.docname } })
-            .then((r) => render(frm, r.message));
+            .then((r) => {
+                render(frm, r.message);
+                start_polling(frm, r.message);
+            });
     }
 
     frappe.realtime.on("sumu_update", (data) => {
@@ -231,8 +332,14 @@
             const sent = !!doc.sumu_transaction_id && doc.sumu_delivery_status !== "draft";
             ["sumu_transaction_type", "sumu_flag_export", "sumu_flag_ecommerce", "sumu_flag_prepayment",
              "sumu_reason_for_issuance", "sumu_correction_note"].forEach((f) => frm.set_df_property(f, "read_only", sent ? 1 : 0));
+            stop_polling(frm);
             load_card(frm);
             if (doc.docstatus !== 1) return;
+            setup_email(frm);
+            const pdf = sumu_pdf_file(frm);
+            if (pdf) {
+                frm.add_custom_button(__("Print e-invoice (SUMU PDF)"), () => window.open(pdf.file_url, "_blank"), GROUP);
+            }
             if (!sent) {
                 frm.add_custom_button(__("Check with SUMU"), () =>
                     call(frm, "sumu_validate_payload", __("Checking with SUMU…"), __("SUMU check")), GROUP);

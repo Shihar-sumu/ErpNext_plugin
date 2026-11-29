@@ -10,6 +10,7 @@ function sumu_pills(frm, pills) {
 }
 frappe.ui.form.on("Customer", {
     refresh(frm) {
+        frm._sumu_saved_tax_id = frm.doc.tax_id || "";
         if (frm.is_new()) return;
         frappe.call({
             method: "erpnext_sumu_einvoice.utils.ui.customer_status",
@@ -37,12 +38,15 @@ frappe.ui.form.on("Customer", {
         }, __("SUMU"));
     },
     tax_id(frm) {
-        if (frm.doc.sumu_peppol_id || !frm.doc.tax_id) return;
+        // Follow the VAT number unless the Peppol ID was typed by hand (i.e. isn't the old VAT-based one).
+        const old_vat = (frm._sumu_saved_tax_id || "").replace(/\s/g, "").toUpperCase();
+        const current = (frm.doc.sumu_peppol_id || "").trim();
+        if (current && current !== "0248:" + old_vat) return;
         frappe.call({
             method: "erpnext_sumu_einvoice.utils.customer.derive_peppol_id_for_ui",
-            args: { tax_id: frm.doc.tax_id },
+            args: { tax_id: frm.doc.tax_id || "" },
             callback(r) {
-                if (r.message) frm.set_value("sumu_peppol_id", r.message);
+                frm.set_value("sumu_peppol_id", r.message || "");
             },
         });
     },

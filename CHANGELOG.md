@@ -1,5 +1,39 @@
 # Changelog
 
+## 1.4.2 (2026-11-29)
+
+User-flow review fixes.
+
+- Changing a customer's VAT number now updates its Peppol ID (unless the Peppol ID was typed by hand)
+  and clears the old Peppol check.
+- Late invoices: submit is blocked when the posting date and time are already past SUMU's limit
+  (1 hour B2B, 24 hours B2C), with a "Use the current time" button. An invoice SUMU kept as a draft for
+  being late shows a short explanation and a "Cancel & amend" button; the amended copy gets the current
+  date and time and starts with a clean SUMU state.
+- The invoice card re-reads the status by itself for a while, so it no longer stays on "Sending…"
+  when the realtime connection is down.
+- While SUMU can't be reached the card says so, with the next try time and the attempt count. Network
+  errors are described in plain words. Retries come after 2, 5, 10, 20 and 30 minutes; the send queue
+  runs every minute.
+- HS codes are checked against Oman's published list on the item (pill and save warning) and before
+  sending; a valid code typed in the old text field is linked to the list.
+- Fawtara QR on ERPNext prints: new print format "SUMU Tax Invoice" (English/Arabic), and
+  `{{ sumu_fawtara_qr(doc) }}` for your own formats. Emailing an issued invoice attaches the SUMU PDF
+  instead of ERPNext's print; new "Print e-invoice (SUMU PDF)" button.
+- The Fawtara tab is visible on drafts again on sites upgraded from older versions.
+- A company customer without a VAT number is flagged before submit (it would go as B2C).
+- A rejected API key or repeated send failures are shown on the company's setup checklist and sent
+  to the SUMU/Accounts Managers as a notification (at most every 6 hours).
+- Fix buttons for SUMU's answers (unknown HS code, customer data, API key) and "Add address" /
+  "Open address" for missing billing addresses; fix buttons open the right field.
+- Arabic translations for the app's messages and buttons.
+- Users without SUMU admin roles no longer get an error popup on the Company page.
+- Supplier e-invoices: lines are matched to your items (supplier part number, then exact name), and a
+  new company setting picks the input VAT account.
+- Workspace shortcuts: "Invoices needing attention" and "Supplier e-invoices to review".
+- Smaller fixes: cancel message wording, step order (Sent, Files, Delivered, Reported), no Peppol
+  technical jargon in the customer check, webhook id kept per SUMU account.
+
 ## 1.4.1 (2026-11-29)
 
 - Supplier e-invoices received by webhook (`document.received`) now show their total straight away:

@@ -97,10 +97,13 @@
         $c.find("button[data-r]").on("click", (e) => frappe.set_route(...data.steps[$(e.currentTarget).data("r")].route));
     }
 
+    const ADMIN_ROLES = ["System Manager", "Accounts Manager", "SUMU Manager"];
+
     frappe.ui.form.on("Company", {
         refresh(frm) {
             frm.$wrapper.find(".sumu-setup").remove();
-            if (frm.is_new()) return;
+            // SUMU setup is for admins only: other users get no checklist, no menu and no error popup
+            if (frm.is_new() || !frappe.user.has_role(ADMIN_ROLES)) return;
             const g = __("SUMU");
             if (frm.doc.sumu_api_key || frm.doc.sumu_data_consent || frm.doc.sumu_taxpayer_id) {
                 frappe.call({

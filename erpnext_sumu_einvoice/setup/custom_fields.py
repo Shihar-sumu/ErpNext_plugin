@@ -209,6 +209,9 @@ CUSTOM_FIELDS = {
             "label": "Fawtara",
             "fieldtype": "Tab Break",
             "insert_after": "connections_tab",
+            # explicit empty value: older versions showed the tab only after submit, and a key that is
+            # simply left out is not cleared on existing sites
+            "depends_on": "",
         },
         {
             "fieldname": "sumu_transaction_id",
@@ -643,6 +646,32 @@ for _f in CUSTOM_FIELDS["Sales Invoice"]:
 # --------------------------------------------------------------------------- layout
 # Field order and sections, applied by rebuilding the insert_after chain.
 
+CUSTOM_FIELDS["Company"].extend(
+    [
+        {
+            "fieldname": "sumu_purchase_vat_account",
+            "label": "VAT account for supplier e-invoices",
+            "fieldtype": "Link",
+            "options": "Account",
+            "description": "Input VAT account used on Purchase Invoices created from supplier e-invoices. "
+            "Empty: the company's 5% VAT account.",
+        },
+        {
+            "fieldname": "sumu_connection_error",
+            "label": "Last connection problem",
+            "fieldtype": "Small Text",
+            "read_only": 1,
+        },
+        {
+            "fieldname": "sumu_connection_error_at",
+            "label": "Connection problem since",
+            "fieldtype": "Datetime",
+            "read_only": 1,
+        },
+    ]
+)
+
+
 def _sec(name, label, collapsible=0, depends_on=None):
     f = {"fieldname": name, "label": label, "fieldtype": "Section Break", "collapsible": collapsible}
     if depends_on:
@@ -684,7 +713,9 @@ _layout(
         "sumu_details_section", "sumu_cr_number", "sumu_country_subdivision", "sumu_col_details",
         "sumu_address_line_2", "sumu_address_line_3",
         "sumu_options_section", "sumu_auto_send", "sumu_charges_as", "sumu_payment_means_code",
-        "sumu_advanced_section", "sumu_test_base_url", "sumu_live_base_url", "sumu_feed_cursor", "sumu_feed_offset",
+        "sumu_purchase_vat_account",
+        "sumu_advanced_section", "sumu_connection_error", "sumu_connection_error_at",
+        "sumu_test_base_url", "sumu_live_base_url", "sumu_feed_cursor", "sumu_feed_offset",
     ],
     [
         _sec("sumu_connection_section", "Connection"),

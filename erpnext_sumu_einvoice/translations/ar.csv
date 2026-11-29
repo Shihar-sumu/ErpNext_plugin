@@ -1,0 +1,361 @@
+(default),(افتراضي)
+1 hour,ساعة واحدة
+1-hour B2B,ساعة واحدة للفواتير بين الشركات (B2B)
+24 hours,24 ساعة
+24-hour B2C,24 ساعة للفواتير المبسطة (B2C)
+A Purchase Invoice is being created for this document right now.,يتم الآن إنشاء فاتورة مشتريات لهذا المستند.
+A credit or debit note must reference the original invoice (Return Against).,يجب أن يشير الإشعار الدائن أو المدين إلى الفاتورة الأصلية (مرتجع مقابل).
+API key accepted by SUMU ({0}).,قبلت SUMU مفتاح API ‏({0}).
+Add address,إضافة عنوان
+Address Line 2 (Area/District),سطر العنوان 2 (المنطقة/الحي)
+Address Line 3 (Wilayat),سطر العنوان 3 (الولاية)
+Address complete ✓,العنوان مكتمل ✓
+Address missing: {0},العنوان ناقص: {0}
+Already issued through SUMU: nothing to check.,صدرت بالفعل عبر SUMU: لا يوجد ما يُفحص.
+Already linked to {0}.,مرتبط بالفعل بـ {0}.
+Already sent to SUMU (transaction {0}).,أُرسلت بالفعل إلى SUMU (المعاملة {0}).
+Already sent to SUMU.,أُرسلت بالفعل إلى SUMU.
+Amended copy: it gets the current date and time when you save. Save and submit it to send it to SUMU.,نسخة معدلة: تحصل على التاريخ والوقت الحاليين عند الحفظ. احفظها واعتمدها لإرسالها إلى SUMU.
+Amount,المبلغ
+Assign a company first.,حدد الشركة أولاً.
+Attempts,المحاولات
+B2B,B2B
+B2C buyer,مشترٍ فرد (B2C)
+B2C customer (no VAT),عميل فرد B2C (بدون رقم ضريبي)
+B2C · Simplified,B2C · مبسطة
+"Before using the zero-rated or exempt template, open accounts {0} and {1} and choose their SUMU reason code.",قبل استخدام قالب النسبة الصفرية أو الإعفاء، افتح الحسابين {0} و{1} واختر رمز السبب في SUMU.
+Bill created,أُنشئت الفاتورة
+Billing credit note,إشعار دائن
+Billing invoice,فاتورة
+Buyer,المشتري
+Cancel & amend,إلغاء وتعديل
+Cancelled,ملغاة
+Change Peppol Registration,تغيير التسجيل في Peppol
+Check Buyer on Peppol,التحقق من المشتري في Peppol
+Check Peppol Registration,التحقق من التسجيل في Peppol
+Check SUMU Now,التحقق من SUMU الآن
+Check before submitting,راجع قبل الاعتماد
+"Check the amounts: this draft totals {0}, the supplier's e-invoice totals {1}.",راجع المبالغ: إجمالي هذه المسودة {0}، وإجمالي الفاتورة الإلكترونية للمورد {1}.
+Check the e-invoice,راجع الفاتورة الإلكترونية
+Check with SUMU,التحقق عبر SUMU
+Checking the API key…,جارٍ التحقق من مفتاح API…
+Checking with SUMU…,جارٍ التحقق عبر SUMU…
+Choose VAT template,اختر قالب ضريبة القيمة المضافة
+"Choose a Reason for Issuance on the Fawtara tab (CAN, QTY, VAL, VAT or OTH).",اختر سبب الإصدار في تبويب فوترة (CAN أو QTY أو VAL أو VAT أو OTH).
+Choose at least one document type.,اختر نوع مستند واحدًا على الأقل.
+Choose reason,اختر السبب
+Choose the options below if they apply. B2B or B2C is set automatically from the customer.,اختر الخيارات أدناه إن انطبقت. يُحدَّد نوع B2B أو B2C تلقائيًا من العميل.
+Choose what this company receives. Billing invoice and credit note are normal sales.,اختر ما تستقبله هذه الشركة. الفاتورة والإشعار الدائن هما المبيعات العادية.
+City,المدينة
+City on the company address,المدينة في عنوان الشركة
+Commercial Registration Number (SUMU E-Invoicing tab),رقم السجل التجاري (تبويب الفوترة الإلكترونية SUMU)
+Company is already linked to SUMU taxpayer {0}. Use Sync Taxpayer to refresh it.,الشركة مرتبطة بالفعل بدافع الضرائب {0} في SUMU. استخدم مزامنة دافع الضرائب لتحديثه.
+Company {0} is not linked to a SUMU taxpayer (Onboard or Sync Taxpayer).,الشركة {0} غير مرتبطة بدافع ضرائب في SUMU (التسجيل أو مزامنة دافع الضرائب).
+Connected to SUMU,متصل بـ SUMU
+Connection problem since,مشكلة الاتصال منذ
+Connection test failed.,فشل اختبار الاتصال.
+Copy,نسخ
+Could not delete SUMU draft {0}: {1},تعذر حذف مسودة SUMU ‏{0}: {1}
+Create,إنشاء
+Create Purchase Invoice,إنشاء فاتورة مشتريات
+Creating VAT templates…,جارٍ إنشاء قوالب ضريبة القيمة المضافة…
+Creating a draft Purchase Invoice…,جارٍ إنشاء مسودة فاتورة مشتريات…
+Creating the taxpayer in SUMU…,جارٍ إنشاء دافع الضرائب في SUMU…
+Credit note,إشعار دائن
+Customer {0} has no Oman VAT number (Tax ID) or Peppol ID. A sale to an individual is B2C: set Transaction Type to b2c on the Fawtara tab.,العميل {0} ليس لديه رقم ضريبي عماني (Tax ID) أو معرّف Peppol. البيع لفرد هو B2C: اضبط نوع المعاملة على b2c في تبويب فوترة.
+"Customer {0} is a company but has no VAT number, so this goes as a B2C simplified invoice. If the customer is VAT-registered, add its VAT number (Tax ID) first.",العميل {0} شركة لكن ليس لديه رقم ضريبي، لذا ستُرسل كفاتورة مبسطة B2C. إذا كان العميل مسجلاً في ضريبة القيمة المضافة، أضف رقمه الضريبي (Tax ID) أولاً.
+Customer {0} needs a full billing address for a B2B invoice. Missing: {1}.,يحتاج العميل {0} إلى عنوان فوترة كامل لفاتورة B2B. الناقص: {1}.
+Debit note,إشعار مدين
+Delivered,سُلّمت
+Delivered to buyer,سُلّمت إلى المشتري
+Delivered · Reported to the Tax Authority,سُلّمت · أُبلغ جهاز الضرائب
+Delivery failed,فشل التسليم
+Delivery skipped (not a Peppol delivery),لا تسليم (ليست عبر Peppol)
+Delivery {0}: {1},التسليم {0}: {1}
+Download,تنزيل
+Downloaded inbound files.,نُزّلت الملفات الواردة.
+"Downloading about 14,000 Oman HS codes in the background. You'll get a message when it's done (1-2 minutes).","جارٍ تنزيل نحو 14,000 رمز HS عماني في الخلفية. ستصلك رسالة عند الانتهاء (1-2 دقيقة)."
+Downloading service types…,جارٍ تنزيل أنواع الخدمات…
+Downloading the documents…,جارٍ تنزيل المستندات…
+Draft at SUMU,مسودة لدى SUMU
+E-commerce,تجارة إلكترونية
+Enter the SUMU API Key on company {0} and save.,أدخل مفتاح SUMU API في الشركة {0} واحفظ.
+Export,تصدير
+Export invoice: set a shipping or customer address with a country outside Oman.,فاتورة تصدير: حدد عنوان شحن أو عنوان عميل بدولة خارج عُمان.
+Fawtara details,تفاصيل فوترة
+Fawtara e-invoice,فاتورة فوترة الإلكترونية
+Fetch from SUMU,جلب من SUMU
+Fetch from SUMU again,جلب من SUMU مرة أخرى
+Files,الملفات
+Files downloaded,نُزّلت الملفات
+Files ready · create the Purchase Invoice,الملفات جاهزة · أنشئ فاتورة المشتريات
+Fill these before onboarding:,املأ ما يلي قبل التسجيل:
+Fix before submitting,أصلح قبل الاعتماد
+Fix these before sending:,أصلح ما يلي قبل الإرسال:
+From SUMU e-invoice,من فاتورة SUMU الإلكترونية
+HS code missing,رمز HS مفقود
+HS code sync failed. See Error Log.,فشلت مزامنة رموز HS. راجع سجل الأخطاء.
+HS code sync failed: {0},فشلت مزامنة رموز HS: {0}
+HS code {0} is not 12 digits,رمز HS ‏{0} ليس من 12 رقمًا
+HS code {0} is not on Oman's published list,رمز HS ‏{0} غير موجود في القائمة العمانية المنشورة
+"HS code {0} is not on Oman's published list, so SUMU will refuse invoices with this item. Choose a code from the Oman HS Code list.",رمز HS ‏{0} غير موجود في القائمة العمانية المنشورة، لذا سترفض SUMU الفواتير التي تحتوي هذا الصنف. اختر رمزًا من قائمة رموز HS العمانية.
+HS code {0} ✓,رمز HS ‏{0} ✓
+Invalid,غير صالح
+Invoice,فاتورة
+Invoice UUID,المعرّف الفريد للفاتورة (UUID)
+Invoice XML,ملف XML للفاتورة
+Invoice type,نوع الفاتورة
+Invoices are not being sent until this is fixed. Open the company's SUMU setup.,لن تُرسل الفواتير حتى يُصلح هذا. افتح إعداد SUMU للشركة.
+Invoices needing attention,فواتير تحتاج إلى متابعة
+Issue date and time (Oman),تاريخ ووقت الإصدار (توقيت عُمان)
+Issued e-invoice,فاتورة إلكترونية صادرة
+It can't be cancelled: issue a credit note (Create > Return / Credit Note) instead.,لا يمكن إلغاؤها: أصدر إشعارًا دائنًا بدلاً من ذلك (إنشاء > مرتجع / إشعار دائن).
+"It reached SUMU after the {0} limit for {1} invoices (issue time {2}, Oman time), so SUMU kept it as a draft: not sent to the buyer and not reported. Cancel & amend it: the new invoice gets the current date and time.",وصلت إلى SUMU بعد مهلة {0} لفواتير {1} (وقت الإصدار {2} بتوقيت عُمان)، لذا احتفظت بها SUMU كمسودة: لم تُرسل إلى المشتري ولم يُبلَّغ عنها. ألغِها وعدّلها: ستحصل الفاتورة الجديدة على التاريخ والوقت الحاليين.
+Item {0}: HS code {1} is not on Oman's published list. Choose a code from the list (SUMU E-Invoicing tab of the item).,الصنف {0}: رمز HS ‏{1} غير موجود في القائمة العمانية المنشورة. اختر رمزًا من القائمة (تبويب الفوترة الإلكترونية SUMU في الصنف).
+Item {0}: set a 12-digit Oman HS Code (SUMU E-Invoicing tab of the item).,الصنف {0}: حدد رمز HS عمانيًا من 12 رقمًا (تبويب الفوترة الإلكترونية SUMU في الصنف).
+Item {0}: set the Oman Service Type (SUMU E-Invoicing tab).,الصنف {0}: حدد نوع الخدمة العماني (تبويب الفوترة الإلكترونية SUMU).
+Kept as a draft at SUMU: not sent or reported,محفوظة كمسودة لدى SUMU: لم تُرسل ولم يُبلَّغ عنها
+Kept as draft at SUMU,محفوظة كمسودة لدى SUMU
+Last checked with SUMU,آخر تحقق عبر SUMU
+Last connection problem,آخر مشكلة في الاتصال
+Line {0} has more than one VAT. Use a single VAT rate per line.,السطر {0} عليه أكثر من ضريبة. استخدم نسبة ضريبة واحدة لكل سطر.
+Line {0} is standard-rated but uses {1}% on {2}. Oman standard VAT is {3}%.,السطر {0} بالنسبة الأساسية لكنه يستخدم {1}% على {2}. النسبة الأساسية في عُمان {3}%.
+Linked to SUMU taxpayer {0} ({1}). Peppol: {2}.,مرتبط بدافع الضرائب {0} في SUMU ‏({1}). Peppol: {2}.
+Looking up the buyer…,جارٍ البحث عن المشتري…
+Looking up the customer on Peppol…,جارٍ البحث عن العميل في Peppol…
+Missing document ID or company.,معرّف المستند أو الشركة مفقود.
+Needs attention,تحتاج إلى متابعة
+Net,الصافي
+Next try at {0}.,المحاولة التالية في {0}.
+"Next: Onboard SUMU Taxpayer, or Sync Taxpayer if it already exists in SUMU.",التالي: سجّل دافع الضرائب في SUMU، أو زامنه إن كان موجودًا بالفعل.
+No SUMU data on this invoice yet.,لا توجد بيانات SUMU لهذه الفاتورة بعد.
+No company is connected to SUMU yet (API key and consent).,لا توجد شركة متصلة بـ SUMU بعد (مفتاح API والموافقة).
+No company matched: choose the company,لم تتطابق أي شركة: اختر الشركة
+No default Sales Taxes and Charges Template: new invoices get no VAT. Use SUMU → Create Oman VAT Templates.,لا يوجد قالب افتراضي لضرائب ورسوم المبيعات: لن تحصل الفواتير الجديدة على ضريبة. استخدم SUMU ← إنشاء قوالب ضريبة عُمان.
+No delivery (B2C),بدون تسليم (B2C)
+"No taxpayer with VAT {0} in this SUMU account ({1}). Onboard it, or check the API key and environment.",لا يوجد دافع ضرائب بالرقم الضريبي {0} في حساب SUMU هذا ({1}). سجّله، أو تحقق من مفتاح API والبيئة.
+Not on Peppol,غير مسجل في Peppol
+Not sent to SUMU,لم تُرسل إلى SUMU
+Not sent to SUMU yet,لم تُرسل إلى SUMU بعد
+Not sent to SUMU. Fix these first:,لم تُرسل إلى SUMU. أصلح ما يلي أولاً:
+Not sent: 1 thing to fix,لم تُرسل: أمر واحد يحتاج إصلاحًا
+Not sent: {0} things to fix,لم تُرسل: {0} أمور تحتاج إصلاحًا
+Offboard from Peppol,إلغاء التسجيل من Peppol
+Oman HS codes have 12 digits; {0} will be refused by SUMU.,رموز HS العمانية من 12 رقمًا؛ سترفض SUMU الرمز {0}.
+Oman HS codes synced from SUMU: {0} codes.,تمت مزامنة رموز HS العمانية من SUMU: {0} رمز.
+Oman VAT templates,قوالب ضريبة القيمة المضافة العمانية
+Oman code lists,قوائم الرموز العمانية
+On Peppol,مسجل في Peppol
+On Peppol ✓,مسجل في Peppol ✓
+Onboard,تسجيل
+Onboard or sync the SUMU taxpayer first.,سجّل دافع الضرائب في SUMU أو زامنه أولاً.
+Onboarding: missing details,التسجيل: بيانات ناقصة
+Only a failed tax report can be resubmitted.,يمكن إعادة تقديم التقرير الضريبي الفاشل فقط.
+Open Purchase Invoice,فتح فاتورة المشتريات
+Open account,فتح الحساب
+Open address,فتح العنوان
+Open company setup,فتح إعداد الشركة
+Open customer,فتح العميل
+Open item,فتح الصنف
+Open supplier,فتح المورد
+PDF,PDF
+POS consolidated invoices are not sent to SUMU: send the individual POS invoices instead.,فواتير نقاط البيع المجمعة لا تُرسل إلى SUMU: أرسل فواتير نقاط البيع المفردة بدلاً منها.
+Peppol,Peppol
+Peppol not checked,لم يُتحقق من Peppol
+Peppol offboarding failed.,فشل إلغاء التسجيل من Peppol.
+Peppol registration failed.,فشل التسجيل في Peppol.
+Postal Code,الرمز البريدي
+Postal Code on the company address,الرمز البريدي في عنوان الشركة
+Prepayment,دفعة مقدمة
+Prepayment invoice,فاتورة دفعة مقدمة
+Print e-invoice (SUMU PDF),طباعة الفاتورة الإلكترونية (PDF من SUMU)
+Problem since {0}: {1},مشكلة منذ {0}: {1}
+Publishing on Peppol…,جارٍ النشر في Peppol…
+Purchase Invoice,فاتورة مشتريات
+Purchase Invoice {0} created,أُنشئت فاتورة المشتريات {0}
+Purchase Invoice {0} created.,أُنشئت فاتورة المشتريات {0}.
+Queued at SUMU,في قائمة الانتظار لدى SUMU
+Queued: it is sent in the background within a minute.,في قائمة الانتظار: ستُرسل في الخلفية خلال دقيقة.
+Reading changes from SUMU failed.,فشلت قراءة التغييرات من SUMU.
+Reading changes from SUMU…,جارٍ قراءة التغييرات من SUMU…
+Reading from SUMU…,جارٍ القراءة من SUMU…
+Reading the taxpayer from SUMU…,جارٍ قراءة دافع الضرائب من SUMU…
+Ready for SUMU,جاهزة لـ SUMU
+Ready: {0}. New invoices get 5% VAT automatically.,جاهز: {0}. تحصل الفواتير الجديدة على ضريبة 5% تلقائيًا.
+Reason for issuance,سبب الإصدار
+Received,مستلمة
+Received · download the files from SUMU,مستلمة · نزّل الملفات من SUMU
+Refresh,تحديث
+Refused by buyer,رفضها المشتري
+Refused by the buyer,رفضها المشتري
+Register,تسجيل
+Register Webhook,تسجيل Webhook
+Register on Peppol,التسجيل في Peppol
+Registered on Peppol: {0}.,مسجل في Peppol: {0}.
+Registering the webhook…,جارٍ تسجيل Webhook…
+Remove {0} from Peppol? It will stop receiving e-invoices from other companies.,إزالة {0} من Peppol؟ ستتوقف عن استلام الفواتير الإلكترونية من الشركات الأخرى.
+Removed from Peppol. The company no longer receives e-invoices.,أُزيلت من Peppol. لم تعد الشركة تستلم الفواتير الإلكترونية.
+Removing from Peppol…,جارٍ الإزالة من Peppol…
+Reported,أُبلغ عنها
+Reported to the Tax Authority,أُبلغ جهاز الضرائب
+Resubmit Tax Report,إعادة تقديم التقرير الضريبي
+Resubmitting…,جارٍ إعادة التقديم…
+SUMU,SUMU
+SUMU API key saved.,حُفظ مفتاح SUMU API.
+SUMU E-Invoicing,الفوترة الإلكترونية SUMU
+SUMU Tax Invoice,فاتورة ضريبية SUMU
+"SUMU can only call a public HTTPS address. This site is {0}. Set the site's public URL (host_name in site_config) and try again. Until then, changes are read every 5 minutes.",لا يمكن لـ SUMU الاتصال إلا بعنوان HTTPS عام. هذا الموقع هو {0}. اضبط العنوان العام للموقع (host_name في site_config) وحاول مرة أخرى. حتى ذلك الحين تُقرأ التغييرات كل 5 دقائق.
+SUMU check,فحص SUMU
+SUMU checked the invoice: it is valid and ready to send.,فحصت SUMU الفاتورة: إنها صالحة وجاهزة للإرسال.
+SUMU connection OK,الاتصال بـ SUMU سليم
+SUMU could not be reached ({0}). Nothing was sent; it will be retried.,تعذر الوصول إلى SUMU ‏({0}). لم يُرسل شيء؛ ستُعاد المحاولة.
+SUMU could not find it: {0},لم تعثر SUMU عليه: {0}
+SUMU did not answer in time,لم تستجب SUMU في الوقت المحدد
+SUMU e-invoice,فاتورة SUMU الإلكترونية
+SUMU e-invoice check,فحص فاتورة SUMU الإلكترونية
+SUMU e-invoicing problem for {0},مشكلة في الفوترة الإلكترونية SUMU لـ {0}
+SUMU e-invoicing setup,إعداد الفوترة الإلكترونية SUMU
+"SUMU failed {0} times in a row ({1}). Sending is stopped for this invoice. Contact SUMU support with request id {2}, then use Send to SUMU again.",فشلت SUMU {0} مرات متتالية ({1}). توقف إرسال هذه الفاتورة. تواصل مع دعم SUMU برقم الطلب {2}، ثم استخدم الإرسال إلى SUMU مجددًا.
+"SUMU files are attached to the invoice (PDF, XML, Tax Data Document).",ملفات SUMU مرفقة بالفاتورة (PDF وXML ومستند البيانات الضريبية).
+SUMU found errors in the invoice:,وجدت SUMU أخطاء في الفاتورة:
+SUMU found errors:,وجدت SUMU أخطاء:
+SUMU holds draft {0} for this invoice number. Send again to issue the draft.,تحتفظ SUMU بالمسودة {0} لرقم الفاتورة هذا. أرسل مجددًا لإصدار المسودة.
+SUMU is temporarily unavailable ({0}). Nothing was lost; it will be retried.,SUMU غير متاحة مؤقتًا ({0}). لم يُفقد شيء؛ ستُعاد المحاولة.
+SUMU keeps draft {0} for this number. Fix the invoice data and send again.,تحتفظ SUMU بالمسودة {0} لهذا الرقم. أصلح بيانات الفاتورة وأرسل مجددًا.
+SUMU kept this invoice as a draft: it was not sent to the buyer or reported.,احتفظت SUMU بهذه الفاتورة كمسودة: لم تُرسل إلى المشتري ولم يُبلَّغ عنها.
+SUMU not reached yet · next try at {0} (attempt {1} of {2}),تعذر الوصول إلى SUMU بعد · المحاولة التالية في {0} (المحاولة {1} من {2})
+SUMU record,سجل SUMU
+SUMU refused the invoice:,رفضت SUMU الفاتورة:
+SUMU refused the request (409): {0},رفضت SUMU الطلب (409): {0}
+SUMU refused the request: {0},رفضت SUMU الطلب: {0}
+SUMU rejected the API key. Check the key and the environment (sandbox or live) on the Company.,رفضت SUMU مفتاح API. تحقق من المفتاح والبيئة (الاختبار أو الإنتاج) في الشركة.
+"SUMU says invoice number {0} is already used, but no matching transaction was found. Check Transactions on the SUMU dashboard.",تفيد SUMU بأن رقم الفاتورة {0} مستخدم بالفعل، لكن لم يُعثر على معاملة مطابقة. راجع المعاملات في لوحة SUMU.
+SUMU status,حالة SUMU
+SUMU taxpayer onboarding failed.,فشل تسجيل دافع الضرائب في SUMU.
+SUMU transaction,معاملة SUMU
+"SUMU: delivery {0}, tax report {1}",SUMU: التسليم {0}، التقرير الضريبي {1}
+Save the company first: SUMU actions use the saved values.,احفظ الشركة أولاً: إجراءات SUMU تستخدم القيم المحفوظة.
+Save the customer first.,احفظ العميل أولاً.
+Save the invoice first.,احفظ الفاتورة أولاً.
+Self-billing credit note,إشعار دائن بالفوترة الذاتية
+Self-billing invoice,فاتورة بالفوترة الذاتية
+Send to SUMU,إرسال إلى SUMU
+Sending to SUMU in the background. The Fawtara tab shows the result in a few seconds.,جارٍ الإرسال إلى SUMU في الخلفية. يعرض تبويب فوترة النتيجة خلال ثوانٍ.
+Sending to SUMU…,جارٍ الإرسال إلى SUMU…
+Sending {0} failed {1} times: {2},فشل إرسال {0} ‏{1} مرات: {2}
+Sent,أُرسلت
+Sent over Peppol,أُرسلت عبر Peppol
+Sent to SUMU automatically when you submit,تُرسل إلى SUMU تلقائيًا عند الاعتماد
+Sent to SUMU · waiting for delivery and tax report,أُرسلت إلى SUMU · بانتظار التسليم والتقرير الضريبي
+Sent to SUMU. Transaction {0}. Delivery and the tax report are updated automatically.,أُرسلت إلى SUMU. المعاملة {0}. يُحدَّث التسليم والتقرير الضريبي تلقائيًا.
+Service type missing,نوع الخدمة مفقود
+Service type sync failed.,فشلت مزامنة أنواع الخدمات.
+Service type {0} ✓,نوع الخدمة {0} ✓
+Service types synced from SUMU: {0} codes.,تمت مزامنة أنواع الخدمات من SUMU: {0} رمز.
+Set the company Tax ID (Oman VAT number) first.,حدد الرقم الضريبي للشركة (الرقم الضريبي العماني) أولاً.
+Set the customer's Oman VAT number (Tax ID) or Peppol ID first.,حدد الرقم الضريبي العماني للعميل (Tax ID) أو معرّف Peppol أولاً.
+Set to B2C,تعيين كـ B2C
+Some SUMU files could not be downloaded: {0},تعذر تنزيل بعض ملفات SUMU: {0}
+Some files failed: {0},فشلت بعض الملفات: {0}
+Starting…,جارٍ البدء…
+Still to set up:,ما زال يلزم إعداد:
+Submission Log,سجل الإرسال
+Submit the Sales Invoice first.,اعتمد فاتورة المبيعات أولاً.
+Submit the invoice first.,اعتمد الفاتورة أولاً.
+Supplier,المورد
+Supplier e-invoice,فاتورة المورد الإلكترونية
+Supplier e-invoices to review,فواتير موردين للمراجعة
+Sync,مزامنة
+Talking to SUMU…,جارٍ التواصل مع SUMU…
+Tax Data Document,مستند البيانات الضريبية
+Tax ID (Oman VAT number) on the company,الرقم الضريبي (العماني) في الشركة
+Tax invoice,فاتورة ضريبية
+Tax report,التقرير الضريبي
+Tax report rejected,رُفض التقرير الضريبي
+Tax report resubmitted to the Tax Authority.,أُعيد تقديم التقرير الضريبي إلى جهاز الضرائب.
+Tax report {0},التقرير الضريبي {0}
+Tax report {0}: {1},التقرير الضريبي {0}: {1}
+Tax report: acknowledged,التقرير الضريبي: مقبول
+Tax report: disregarded,التقرير الضريبي: مُتجاهَل
+Tax report: failed,التقرير الضريبي: فشل
+Tax report: not required,التقرير الضريبي: غير مطلوب
+Tax report: pending,التقرير الضريبي: قيد الانتظار
+Tax report: rejected,التقرير الضريبي: مرفوض
+Tax report: self-billing required,التقرير الضريبي: تلزم الفوترة الذاتية
+Tax report: submitted,التقرير الضريبي: مقدَّم
+Taxpayer created in SUMU: {0}. Next: Register on Peppol.,أُنشئ دافع الضرائب في SUMU: {0}. التالي: التسجيل في Peppol.
+Taxpayer linked,دافع الضرائب مرتبط
+Taxpayer sync failed.,فشلت مزامنة دافع الضرائب.
+"Taxpayer: {0} ({1}), Peppol: {2}.",دافع الضرائب: {0} ({1})، Peppol: {2}.
+Test,اختبار
+Test Connection,اختبار الاتصال
+The company's taxpayer was not found with this key: {0},لم يُعثر على دافع الضرائب الخاص بالشركة بهذا المفتاح: {0}
+"The e-invoice totals would differ from the books (net {0} vs {1}, VAT {2} vs {3}). Check discounts and charges on this invoice.",ستختلف إجماليات الفاتورة الإلكترونية عن الدفاتر (الصافي {0} مقابل {1}، الضريبة {2} مقابل {3}). راجع الخصومات والرسوم في هذه الفاتورة.
+The invoice XML is not available from SUMU yet. Click Fetch from SUMU and try again.,ملف XML للفاتورة غير متاح من SUMU بعد. انقر جلب من SUMU وحاول مرة أخرى.
+The invoice has more than one VAT row ({0}). Use one Oman VAT rate per line.,الفاتورة فيها أكثر من سطر ضريبة ({0}). استخدم نسبة ضريبة عمانية واحدة لكل سطر.
+"The invoice is past the {0} submission window. Cancel and amend it in ERPNext so it gets today's date and time, then send the amended invoice.",تجاوزت الفاتورة مهلة الإرسال {0}. ألغِها وعدّلها في ERPNext لتحصل على تاريخ ووقت اليوم، ثم أرسل الفاتورة المعدلة.
+"The original invoice {0} has not been issued through SUMU, so it can't be corrected yet.",الفاتورة الأصلية {0} لم تصدر عبر SUMU، لذا لا يمكن تصحيحها بعد.
+"The posting date and time are {0} ago, past SUMU's {1} limit for {2} invoices, so SUMU would keep it as a draft. Untick Edit Posting Date and Time (or set the current time) and save.",تاريخ ووقت الترحيل منذ {0}، أي بعد مهلة SUMU البالغة {1} لفواتير {2}، لذا ستحتفظ بها SUMU كمسودة. ألغِ تحديد تعديل تاريخ ووقت الترحيل (أو اضبط الوقت الحالي) واحفظ.
+"This invoice can't be e-invoiced yet. Fix these, then submit:",لا يمكن إصدار هذه الفاتورة إلكترونيًا بعد. أصلح ما يلي ثم اعتمد:
+This invoice can't be sent to SUMU yet:,لا يمكن إرسال هذه الفاتورة إلى SUMU بعد:
+This invoice has not been sent to SUMU yet.,لم تُرسل هذه الفاتورة إلى SUMU بعد.
+This invoice was already issued at SUMU (transaction {0}); it is now linked.,صدرت هذه الفاتورة بالفعل لدى SUMU (المعاملة {0})؛ وهي مرتبطة الآن.
+Tick 'Allow sending data to SUMU' on company {0} first.,حدد 'السماح بإرسال البيانات إلى SUMU' في الشركة {0} أولاً.
+Tick 'Allow sending data to SUMU' on company {0}.,حدد 'السماح بإرسال البيانات إلى SUMU' في الشركة {0}.
+Too many requests to SUMU. Try again in a minute.,طلبات كثيرة إلى SUMU. حاول مرة أخرى بعد دقيقة.
+UBL XML not available from SUMU yet.,ملف UBL XML غير متاح من SUMU بعد.
+UBL is not a recognised PINT OM billing document.,ملف UBL ليس مستند فوترة PINT OM معروفًا.
+Unknown document type.,نوع مستند غير معروف.
+Unknown supplier,مورد غير معروف
+Update,تحديث
+Update Code Lists,تحديث قوائم الرموز
+"Updated from SUMU: delivery {0}, tax report {1}.",حُدّثت من SUMU: التسليم {0}، التقرير الضريبي {1}.
+Use the current time,استخدم الوقت الحالي
+VAT,ضريبة القيمة المضافة
+VAT account for supplier e-invoices,حساب الضريبة لفواتير الموردين الإلكترونية
+VAT account {0} (category {1}) needs a SUMU Exemption / Zero-rating Reason.,حساب الضريبة {0} (الفئة {1}) يحتاج إلى سبب إعفاء / نسبة صفرية في SUMU.
+VAT account {0} charges {1}% but its SUMU Tax Category is {2}: set it to S.,حساب الضريبة {0} يفرض {1}% لكن فئته الضريبية في SUMU هي {2}: اضبطها على S.
+VAT account {0}: set SUMU Tax Category S.,حساب الضريبة {0}: اضبط الفئة الضريبية في SUMU على S.
+VAT templates,قوالب الضريبة
+View original,عرض الأصل
+Warnings:,تحذيرات:
+Webhook not registered,Webhook غير مسجل
+Webhook registration failed.,فشل تسجيل Webhook.
+Webhook {0}: {1},Webhook ‏{0}: {1}
+You are not permitted to create Purchase Invoices.,غير مسموح لك بإنشاء فواتير المشتريات.
+You are not permitted to use SUMU e-invoicing actions.,غير مسموح لك باستخدام إجراءات الفوترة الإلكترونية SUMU.
+Zero-rated / exempt reasons,أسباب النسبة الصفرية / الإعفاء
+a company Address with Address Line 1 (street),عنوان للشركة يتضمن سطر العنوان 1 (الشارع)
+a phone number (company or address),رقم هاتف (للشركة أو العنوان)
+category doesn't match the rate: {0},الفئة لا تطابق النسبة: {0}
+draft,مسودة
+"draft, review and submit it",مسودة، راجعها واعتمدها
+"enter the API key, tick 'Allow sending data', Save",أدخل مفتاح API، وحدد 'السماح بإرسال البيانات'، واحفظ
+live,الإنتاج
+needs attention,تحتاج إلى متابعة
+network connection failed,فشل الاتصال بالشبكة
+no default template,لا يوجد قالب افتراضي
+not available yet,غير متاح بعد
+not created yet,لم يُنشأ بعد
+"onboard, or sync an existing one",سجّل، أو زامن دافع ضرائب موجودًا
+registered,مسجل
+reported,أُبلغ عنها
+sandbox,بيئة الاختبار
+secure connection failed,فشل الاتصال الآمن
+street (Address Line 1),الشارع (سطر العنوان 1)
+submitted,مقدَّم
+tax {0},الضريبة {0}
+updated,حُدّث
+{0} ({1}) is not on Peppol. B2B invoices to this customer are still reported to the Tax Authority; SUMU delivers them through its fallback address.,{0} ({1}) غير مسجل في Peppol. ما زالت فواتير B2B لهذا العميل تُبلَّغ إلى جهاز الضرائب؛ وتسلّمها SUMU عبر عنوانها البديل.
+{0} ({1}) is registered on Peppol and receives e-invoices.,{0} ({1}) مسجل في Peppol ويستلم الفواتير الإلكترونية.
+"{0} HS codes, {1} service types",{0} رمز HS، ‏{1} نوع خدمة
+{0} change(s) read from SUMU.,قُرئ {0} تغيير من SUMU.
+{0} has been issued through SUMU (transaction {1}) and is being reported to the Tax Authority.,صدرت {0} عبر SUMU (المعاملة {1}) وجارٍ إبلاغ جهاز الضرائب بها.
+{0} has been issued through SUMU (transaction {1}) and reported to the Tax Authority.,صدرت {0} عبر SUMU (المعاملة {1}) وأُبلغ جهاز الضرائب بها.
+{0} has not been sent to SUMU yet.,{0} لم تُرسل إلى SUMU بعد.
+{0} hours,{0} ساعات
+{0} is being sent to SUMU right now. Refresh in a moment.,جارٍ إرسال {0} إلى SUMU الآن. حدّث الصفحة بعد لحظة.
+{0} is not available yet,{0} غير متاح بعد
+{0} minutes,{0} دقائق
+{0} of {1} done,اكتمل {0} من {1}
+{0} {1} has no VAT on this invoice. On an Oman e-invoice a charge is taxed like the goods (5%). Make the VAT row apply to it (e.g. charge type 'On Previous Row Total' after the charge row) or add it as an item line.,{0} {1} بدون ضريبة في هذه الفاتورة. في الفاتورة الإلكترونية العمانية تخضع الرسوم للضريبة كالبضائع (5%). اجعل سطر الضريبة يشملها (مثلاً نوع الرسم 'على إجمالي السطر السابق' بعد سطر الرسم) أو أضفها كسطر صنف.

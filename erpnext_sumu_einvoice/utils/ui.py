@@ -14,12 +14,22 @@ from erpnext_sumu_einvoice.utils.permissions import require_company_admin, requi
 
 def _fix_for(problem):
     """Turn a problem message into a 'fix it' action for the card."""
-    m = re.search(r"Customer (.+?) (?:has|needs)", problem)
+    m = re.search(r"Customer (.+?) needs a full billing address", problem)
     if m:
-        return {"label": _("Open customer"), "route": ["Form", "Customer", m.group(1)], "tab": "sumu_einvoice_tab"}
+        from erpnext_sumu_einvoice.utils.payload import customer_address_doc
+
+        addr = customer_address_doc(frappe._dict(customer=m.group(1), customer_address=None))
+        if addr:
+            return {"label": _("Open address"), "route": ["Form", "Address", addr.name]}
+        return {"label": _("Add address"), "action": "new_address", "customer": m.group(1)}
+    m = re.search(r"Customer (.+?) (?:has|needs|is a company)", problem)
+    if m:
+        return {"label": _("Open customer"), "route": ["Form", "Customer", m.group(1)], "field": "tax_id"}
     m = re.search(r"Item (.+?): ", problem)
     if m:
-        return {"label": _("Open item"), "route": ["Form", "Item", m.group(1)], "tab": "sumu_einvoice_tab"}
+        return {"label": _("Open item"), "route": ["Form", "Item", m.group(1)], "field": "sumu_item_type"}
+    if "posting date and time are" in problem:
+        return {"label": _("Use the current time"), "action": "now_time"}
     m = re.search(r"VAT account (.+?) (?:charges|\(category|needs)", problem)
     if m:
         return {"label": _("Open account"), "route": ["Form", "Account", m.group(1)]}
@@ -30,8 +40,41 @@ def _fix_for(problem):
     if "Transaction Type" in problem or "B2C" in problem:
         return {"label": _("Set to B2C"), "field": "sumu_transaction_type"}
     if "Allow sending data" in problem or "not linked to a SUMU taxpayer" in problem:
-        return {"label": _("Open company setup"), "route": ["Form", "Company", None], "tab": "sumu_einvoice_tab"}
+        return {"label": _("Open company setup"), "route": ["Form", "Company", None], "field": "sumu_api_key"}
     return None
+
+
+def _fix_for_error(doc, error):
+    """A 'fix it' action for an answer from SUMU (the card's error), when one is obvious."""
+    if not error:
+        return None
+    m = re.search(r"Unknown item classification code\(s\): ([\d, ]+)", error)
+    if m:
+        codes = {c.strip() for c in m.group(1).split(",") if c.strip()}
+        for row in doc.items:
+            if not row.item_code:
+                continue
+            item_hs = frappe.db.get_value("Item", row.item_code, ["sumu_hs_code", "sumu_item_classification_code"])
+            if codes & {c for c in (item_hs or ()) if c}:
+                return {"label": _("Open item"), "route": ["Form", "Item", row.item_code], "field": "sumu_hs_code"}
+    if "rejected the API key" in error or "No such taxpayer" in error:
+        return {"label": _("Open company setup"), "route": ["Form", "Company", None], "field": "sumu_api_key"}
+    if re.search(r"(?i)buyer|customer|peppol id|vat number", error):
+        return {"label": _("Open customer"), "route": ["Form", "Customer", doc.customer], "field": "tax_id"}
+    return None
+
+
+def _late_draft_text(doc):
+    from erpnext_sumu_einvoice.utils.payload import LATE_LIMIT_MIN
+
+    tx = doc.get("sumu_transaction_type") or "b2b"
+    window = _("1 hour") if LATE_LIMIT_MIN.get(tx, 60) == 60 else _("24 hours")
+    issued = " ".join(str(v) for v in (doc.get("sumu_issue_date") or doc.posting_date, doc.get("sumu_issue_time") or doc.posting_time) if v)
+    return _(
+        "It reached SUMU after the {0} limit for {1} invoices (issue time {2}, Oman time), so SUMU kept it as a "
+        "draft: not sent to the buyer and not reported. Cancel & amend it: the new invoice gets the current date "
+        "and time."
+    ).format(window, tx.upper(), issued)
 
 
 def _files(name):
@@ -73,13 +116,26 @@ def invoice_card(name: str):
 
         problems, _payload = presend_check(doc)
         problems = [p for p in problems if "Submit the Sales Invoice first" not in p]
+        if doc.docstatus == 0:
+            from erpnext_sumu_einvoice.utils.payload import late_problem
+
+            late = late_problem(doc)
+            if late:
+                problems.append(late)
         card["problems"] = [{"text": p, "fix": _fix_for(p)} for p in problems]
+
+    if doc.docstatus == 0 or not sent:
+        from erpnext_sumu_einvoice.utils.payload import invoice_warnings
+
+        card["warnings"] = [{"text": w, "fix": _fix_for(w)} for w in invoice_warnings(doc)]
 
     if doc.docstatus == 0:
         card.update(
-            colour="red" if card["problems"] else "gray",
+            colour="red" if card["problems"] else ("orange" if card.get("warnings") else "gray"),
             title=_("Fix before submitting") if card["problems"] else (
-                _("Sent to SUMU automatically when you submit") if cint(company.sumu_auto_send) else _("Ready for SUMU")
+                _("Check before submitting") if card.get("warnings") else (
+                    _("Sent to SUMU automatically when you submit") if cint(company.sumu_auto_send) else _("Ready for SUMU")
+                )
             ),
             action=None,
         )
@@ -102,9 +158,26 @@ def invoice_card(name: str):
     elif sent:
         card.update(colour="blue", title=_("Sent to SUMU · waiting for delivery and tax report"), action="refresh")
     elif d == "draft":
-        card.update(colour="orange", title=_("Kept as a draft at SUMU: not sent or reported"), action="send")
+        card.update(
+            colour="orange",
+            title=_("Kept as a draft at SUMU: not sent or reported"),
+            action="amend",
+            detail=card["error"],
+            error=_late_draft_text(doc) if "window" in (card["error"] or "") or "late" in (card["error"] or "").lower() else card["error"],
+        )
+    elif doc.get("sumu_send_queued") and doc.get("sumu_last_error") and doc.get("sumu_next_attempt_at"):
+        from erpnext_sumu_einvoice.utils.send import MAX_TRANSIENT_FAILURES
+
+        failures = frappe.db.count("SUMU Submission Attempt", {"sales_invoice": name, "result": "retry"})
+        card.update(
+            colour="orange",
+            title=_("SUMU not reached yet · next try at {0} (attempt {1} of {2})").format(
+                frappe.utils.format_time(doc.sumu_next_attempt_at, "HH:mm"), failures + 1, MAX_TRANSIENT_FAILURES
+            ),
+            action="send",
+        )
     elif doc.get("sumu_send_queued"):
-        card.update(colour="blue", title=_("Sending to SUMU…"), action="refresh_page")
+        card.update(colour="blue", title=_("Sending to SUMU…"), action="refresh_page", polling=True)
     elif card["problems"] or doc.get("sumu_last_error"):
         n = len(card["problems"])
         card.update(
@@ -118,6 +191,10 @@ def invoice_card(name: str):
         )
     else:
         card.update(colour="gray", title=_("Not sent to SUMU yet"), action="send")
+    if sent and d not in ("delivered", "skipped", "failed", "rejected") and not tax_bad and t != "acknowledged":
+        card["polling"] = True  # the page re-reads the status for a while instead of relying on realtime only
+    if not card["problems"] and card.get("error") and card.get("colour") in ("red", "orange") and card.get("action") != "amend":
+        card["error_fix"] = _fix_for_error(doc, card.get("detail") or card["error"])
 
     files = card["files"]
     fmt = lambda v: frappe.utils.format_datetime(v, "dd-MM-yyyy HH:mm") if v else None
@@ -141,16 +218,16 @@ def invoice_card(name: str):
         "attempts": frappe.db.count("SUMU Submission Attempt", {"sales_invoice": name}),
         "last_sync": fmt(doc.get("sumu_last_sync_at")),
     }
-    card["times"] = [fmt(doc.get("sumu_sent_at")), fmt(doc.get("sumu_delivered_at")), fmt(doc.get("sumu_tax_reported_at")), None]
+    card["times"] = [fmt(doc.get("sumu_sent_at")), None, fmt(doc.get("sumu_delivered_at")), fmt(doc.get("sumu_tax_reported_at"))]
     card["steps"] = [
         {"label": _("Sent"), "done": sent},
+        {"label": _("Files"), "done": bool(files.get("pdf") and files.get("xml"))},
         {
             "label": _("Delivered") if d != "skipped" else _("No delivery (B2C)"),
             "done": d in ("delivered", "skipped"),
             "failed": d in ("failed", "rejected"),
         },
         {"label": _("Reported"), "done": t == "acknowledged", "failed": tax_bad},
-        {"label": _("Files"), "done": bool(files.get("pdf") and files.get("xml"))},
     ]
     return card
 
@@ -169,11 +246,17 @@ def company_checklist(company: str):
     steps = []
 
     connected = has_key and doc.get("sumu_data_consent")
+    problem = doc.get("sumu_connection_error")
+    since = frappe.utils.format_datetime(doc.get("sumu_connection_error_at"), "dd-MM-yyyy HH:mm") if problem else ""
     steps.append(
         {
             "label": _("Connected to SUMU"),
-            "ok": bool(connected),
-            "detail": env if connected else _("enter the API key, tick 'Allow sending data', Save"),
+            "ok": bool(connected) and not problem,
+            "detail": (
+                _("Problem since {0}: {1}").format(since, problem) if connected and problem
+                else env if connected
+                else _("enter the API key, tick 'Allow sending data', Save")
+            ),
             "action": "sumu_test_connection" if connected else None,
             "action_label": _("Test"),
         }

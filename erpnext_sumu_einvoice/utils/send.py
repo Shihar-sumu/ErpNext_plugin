@@ -10,7 +10,7 @@ Outcome per SUMU answer (plan.md section 7.2):
 - 409 in progress          -> retried shortly with the same key and body
 - 409 number used          -> the existing draft or transaction is found and linked
 - 409 key reused           -> new key next time; needs attention
-- 0 / 429 / 5xx            -> retried with the same key and body after 5, 15, 60 minutes
+- 0 / 429 / 5xx            -> retried with the same key and body after 2, 5, 10, 20, 30 minutes
 """
 import json
 
@@ -23,6 +23,7 @@ from frappe.utils.synchronization import filelock
 from erpnext_sumu_einvoice.sumu import SumuApiError
 from erpnext_sumu_einvoice.utils.company import get_sumu_client
 from erpnext_sumu_einvoice.utils.payload import (
+    LATE_LIMIT_MIN,
     SumuCheckError,
     idempotency_key,
     minutes_since_issue,
@@ -30,9 +31,9 @@ from erpnext_sumu_einvoice.utils.payload import (
     resolve_transaction_type,
 )
 
-RETRY_DELAYS_MIN = (5, 15, 60, 60)
+# Short first: a B2B invoice must reach SUMU within 1 hour of its issue time. The queue runs every minute.
+RETRY_DELAYS_MIN = (2, 5, 10, 20, 30)
 MAX_TRANSIENT_FAILURES = 5
-LATE_LIMIT_MIN = {"b2b": 60, "b2c": 24 * 60}
 
 
 class SendResult(dict):
@@ -139,6 +140,9 @@ def find_existing_transaction(client, doc, status=None):
 
 
 def _on_accepted(doc, response, attempt_no, key, payload):
+    from erpnext_sumu_einvoice.utils.alerts import clear_problem
+
+    clear_problem(doc.company)
     tx = response.get("transaction_id")
     _set(
         doc,
@@ -238,6 +242,9 @@ def _on_retry(doc, attempt_no, key, payload, exc):
         ).format(failures, exc.user_message(), exc.request_id or "-")
         _log_attempt(doc, "retry", attempt_no, key, payload, exc=exc)
         _set(doc, {"sumu_last_error": text, "sumu_send_queued": 0, "sumu_next_attempt_at": None})
+        from erpnext_sumu_einvoice.utils.alerts import record_problem
+
+        record_problem(doc.company, _("Sending {0} failed {1} times: {2}").format(doc.name, failures, exc.user_message()))
         return SendResult("needs_attention", text, "red")
     when = _retry_at(doc)
     text = exc.user_message()
@@ -398,6 +405,10 @@ def _handle_error(doc, client, attempt_no, key, payload, exc):
     if exc.status_code == 400:
         text = _("SUMU refused the invoice:") + "\n" + exc.details_as_text()
         return _on_needs_attention(doc, attempt_no, key, payload, text, exc)
+    if exc.status_code == 401:
+        from erpnext_sumu_einvoice.utils.alerts import record_problem
+
+        record_problem(doc.company, exc.user_message())
     return _on_needs_attention(doc, attempt_no, key, payload, exc.user_message(), exc)
 
 

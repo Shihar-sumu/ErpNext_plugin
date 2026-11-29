@@ -69,11 +69,17 @@ def _api_error(prefix, exc):
 @frappe.whitelist(methods=["POST"])
 def sumu_test_connection(company: str):
     require_company_admin(company)
+    from erpnext_sumu_einvoice.utils.alerts import clear_problem, record_problem
+
     client = get_sumu_client(company)
     try:
         client.verify_key()
     except SumuApiError as exc:
+        if exc.status_code in (0, 401):
+            record_problem(company, exc.user_message(), notify=False)
+            frappe.db.commit()  # nosemgrep
         _api_error(_("Connection test failed."), exc)
+    clear_problem(company)
     lines = [_("API key accepted by SUMU ({0}).").format(client.base_url)]
     taxpayer_id = frappe.db.get_value("Company", company, "sumu_taxpayer_id")
     if taxpayer_id:
@@ -303,7 +309,11 @@ def sumu_register_webhook(company: str):
         )
     client = get_sumu_client(company)
     secret = webhook_secret()
-    existing = frappe.db.get_default("sumu_webhook_id")
+    # one webhook per SUMU account: remember its id per API key (companies on other accounts get their own)
+    import hashlib
+
+    id_key = "sumu_webhook_id:" + hashlib.sha256(client.api_key.encode()).hexdigest()[:16]
+    existing = frappe.db.get_default(id_key) or frappe.db.get_default("sumu_webhook_id")
     try:
         if existing:
             try:
@@ -320,7 +330,7 @@ def sumu_register_webhook(company: str):
                 if exc.status_code != 400:
                     raise
                 data = client.register_webhook(url, [e for e in WEBHOOK_EVENTS if e != "tax_report.disregarded"], secret)
-            frappe.db.set_default("sumu_webhook_id", (data or {}).get("webhook_id") or (data or {}).get("id"))
+            frappe.db.set_default(id_key, (data or {}).get("webhook_id") or (data or {}).get("id"))
             action = _("registered")
     except SumuApiError as exc:
         _api_error(_("Webhook registration failed."), exc)

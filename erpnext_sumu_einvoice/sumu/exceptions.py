@@ -11,6 +11,16 @@ DEFAULT_ERROR_CODES = {
 RETRYABLE_STATUS_CODES = (0, 429, 500, 502, 503, 504)
 
 
+def _t(text):
+    """Translate through Frappe when it is available (this module also works without Frappe)."""
+    try:
+        from frappe import _
+
+        return _(text)
+    except Exception:
+        return text
+
+
 class SumuApiError(Exception):
     def __init__(self, status_code, error_code=None, message=None, details=None, request_id=None, retry_after=None):
         self.status_code = status_code
@@ -92,21 +102,32 @@ class SumuApiError(Exception):
             return "number_used"
         return "other"
 
+    def network_reason(self):
+        """A short, plain description of a network failure (the raw exception stays in self.message)."""
+        text = (self.message or "").lower()
+        if "timed out" in text or "timeout" in text:
+            return _t("SUMU did not answer in time")
+        if "ssl" in text or "certificate" in text:
+            return _t("secure connection failed")
+        return _t("network connection failed")
+
     def user_message(self):
         """One readable message: what happened and what to do."""
         base = self.details_as_text()
         if self.status_code == 0:
-            return "SUMU could not be reached ({0}). Nothing was sent; it will be retried.".format(self.message)
+            return _t("SUMU could not be reached ({0}). Nothing was sent; it will be retried.").format(
+                self.network_reason()
+            )
         if self.status_code == 401:
-            return "SUMU rejected the API key. Check the key and the environment (sandbox or live) on the Company."
+            return _t("SUMU rejected the API key. Check the key and the environment (sandbox or live) on the Company.")
         if self.status_code == 403:
-            return "SUMU refused the request: {0}".format(base)
+            return _t("SUMU refused the request: {0}").format(base)
         if self.status_code == 404:
-            return "SUMU could not find it: {0}".format(base)
+            return _t("SUMU could not find it: {0}").format(base)
         if self.status_code == 429:
-            return "Too many requests to SUMU. Try again in a minute."
+            return _t("Too many requests to SUMU. Try again in a minute.")
         if self.status_code >= 500:
-            return "SUMU is temporarily unavailable ({0}). Nothing was lost; it will be retried.".format(
+            return _t("SUMU is temporarily unavailable ({0}). Nothing was lost; it will be retried.").format(
                 self.status_code
             )
         return base

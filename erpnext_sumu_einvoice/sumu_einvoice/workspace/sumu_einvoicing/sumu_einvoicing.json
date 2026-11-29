@@ -1,21 +1,67 @@
 {
-  "charts": [],
-  "content": "[{\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>SUMU E-Invoicing</b></span>\",\"col\":12}},{\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sales Invoice\",\"col\":3}},{\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"SUMU Inbound Document\",\"col\":3}},{\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"SUMU Webhook Event\",\"col\":3}},{\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"SUMU Submission Attempt\",\"col\":3}},{\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"SUMU HS Code\",\"col\":3}},{\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"SUMU Service Type\",\"col\":3}},{\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Company\",\"col\":3}}]",
-  "creation": "2026-11-21 16:00:00",
-  "doctype": "Workspace",
-  "label": "SUMU E-Invoicing",
-  "links": [],
-  "module": "Sumu Einvoice",
-  "name": "SUMU E-Invoicing",
-  "public": 1,
-  "shortcuts": [
-    {"label": "Sales Invoice", "link_to": "Sales Invoice", "type": "DocType"},
-    {"label": "SUMU Inbound Document", "link_to": "SUMU Inbound Document", "type": "DocType"},
-    {"label": "SUMU Webhook Event", "link_to": "SUMU Webhook Event", "type": "DocType"},
-    {"label": "SUMU Submission Attempt", "link_to": "SUMU Submission Attempt", "type": "DocType"},
-    {"label": "SUMU HS Code", "link_to": "SUMU HS Code", "type": "DocType"},
-    {"label": "SUMU Service Type", "link_to": "SUMU Service Type", "type": "DocType"},
-    {"label": "Company", "link_to": "Company", "type": "DocType"}
-  ],
-  "title": "SUMU E-Invoicing"
+ "charts": [],
+ "content": "[{\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>SUMU E-Invoicing</b></span>\",\"col\":12}},{\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Invoices needing attention\",\"col\":3}},{\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Supplier e-invoices to review\",\"col\":3}},{\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sales Invoice\",\"col\":3}},{\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"SUMU Inbound Document\",\"col\":3}},{\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"SUMU Webhook Event\",\"col\":3}},{\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"SUMU Submission Attempt\",\"col\":3}},{\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"SUMU HS Code\",\"col\":3}},{\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"SUMU Service Type\",\"col\":3}},{\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Company\",\"col\":3}}]",
+ "creation": "2026-11-21 16:00:00",
+ "doctype": "Workspace",
+ "label": "SUMU E-Invoicing",
+ "links": [],
+ "module": "Sumu Einvoice",
+ "name": "SUMU E-Invoicing",
+ "public": 1,
+ "shortcuts": [
+  {
+   "label": "Invoices needing attention",
+   "link_to": "Sales Invoice",
+   "type": "DocType",
+   "doc_view": "List",
+   "stats_filter": "[[\"Sales Invoice\", \"sumu_last_error\", \"is\", \"set\"], [\"Sales Invoice\", \"docstatus\", \"=\", 1]]",
+   "color": "Red",
+   "format": "{} need attention"
+  },
+  {
+   "label": "Supplier e-invoices to review",
+   "link_to": "Purchase Invoice",
+   "type": "DocType",
+   "doc_view": "List",
+   "stats_filter": "[[\"Purchase Invoice\", \"sumu_inbound_transaction_id\", \"is\", \"set\"], [\"Purchase Invoice\", \"docstatus\", \"=\", 0]]",
+   "color": "Orange",
+   "format": "{} to review"
+  },
+  {
+   "label": "Sales Invoice",
+   "link_to": "Sales Invoice",
+   "type": "DocType"
+  },
+  {
+   "label": "SUMU Inbound Document",
+   "link_to": "SUMU Inbound Document",
+   "type": "DocType"
+  },
+  {
+   "label": "SUMU Webhook Event",
+   "link_to": "SUMU Webhook Event",
+   "type": "DocType"
+  },
+  {
+   "label": "SUMU Submission Attempt",
+   "link_to": "SUMU Submission Attempt",
+   "type": "DocType"
+  },
+  {
+   "label": "SUMU HS Code",
+   "link_to": "SUMU HS Code",
+   "type": "DocType"
+  },
+  {
+   "label": "SUMU Service Type",
+   "link_to": "SUMU Service Type",
+   "type": "DocType"
+  },
+  {
+   "label": "Company",
+   "link_to": "Company",
+   "type": "DocType"
+  }
+ ],
+ "title": "SUMU E-Invoicing"
 }

@@ -116,7 +116,8 @@ def parse_ubl(xml_bytes):
         cat = _find_descendant(_find_descendant(item, ["ClassifiedTaxCategory"]) if item else None, ["Percent"])
         if cat is not None and cat.text:
             tax_pct = _flt(cat.text)
-        lines.append({"item_name": item_name, "qty": qty, "rate": rate, "tax_percent": tax_pct})
+        seller_id = _txt(_find_descendant(item, ["SellersItemIdentification"]), "ID") if item is not None else None
+        lines.append({"item_name": item_name, "qty": qty, "rate": rate, "tax_percent": tax_pct, "seller_item_id": seller_id})
 
     return {
         "move_type": kind,
@@ -191,9 +192,32 @@ def ensure_supplier(parsed, company):
     return doc.name
 
 
+def _match_item(line, supplier):
+    """An existing purchase Item for the supplier's line: by the supplier's item code (Item > Supplier Items >
+    Supplier Part Number), then by the exact item name. None: the line stays free text for review."""
+    import frappe
+
+    seller_id = (line.get("seller_item_id") or "").strip()
+    if seller_id:
+        item = frappe.db.get_value("Item Supplier", {"supplier": supplier, "supplier_part_no": seller_id}, "parent")
+        if item:
+            return item
+    name = (line.get("item_name") or "").strip()
+    if name:
+        rows = frappe.get_all(
+            "Item", filters={"item_name": name, "disabled": 0, "is_purchase_item": 1}, pluck="name", limit=2
+        )
+        if len(rows) == 1:
+            return rows[0]
+    return None
+
+
 def _vat_account(company, rate):
     import frappe
 
+    chosen = frappe.get_cached_value("Company", company, "sumu_purchase_vat_account") if rate else None
+    if chosen:
+        return chosen
     rows = frappe.get_all(
         "Account",
         filters={"company": company, "account_type": "Tax", "is_group": 0, "disabled": 0},
@@ -280,7 +304,10 @@ def create_purchase_invoice_from_ubl(xml_bytes, company, inbound_doc_name, inbou
             "qty": row.get("qty") or 1,
             "rate": row.get("rate") or 0,
         }
-        if expense_account:
+        item_code = _match_item(row, supplier)
+        if item_code:
+            line["item_code"] = item_code  # the item's own expense account and UOM apply
+        elif expense_account:
             line["expense_account"] = expense_account
         pi.append("items", line)
 

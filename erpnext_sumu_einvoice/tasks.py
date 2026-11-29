@@ -47,10 +47,18 @@ def poll_changes_for_company(company, max_pages=10, raise_errors=False):
     for _page in range(max_pages):
         try:
             result = client.list_changes(cursor, taxpayer_id=doc.sumu_taxpayer_id, limit=100, offset=offset)
-        except SumuApiError:
+        except SumuApiError as exc:
+            if exc.status_code == 401:
+                from erpnext_sumu_einvoice.utils.alerts import record_problem
+
+                record_problem(company, exc.user_message())
             if raise_errors:
                 raise
             break
+        if _page == 0:
+            from erpnext_sumu_einvoice.utils.alerts import clear_problem
+
+            clear_problem(company)
         items = (result or {}).get("docs") or []
         if not items:
             break

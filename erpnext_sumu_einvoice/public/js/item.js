@@ -25,9 +25,19 @@ frappe.ui.form.on("Item", {
             sumu_pills(frm, [frm.doc.sumu_service_type
                 ? { label: __("Service type {0} ✓", [frm.doc.sumu_service_type]), colour: "green" }
                 : { label: __("Service type missing"), colour: "red" }]);
+        } else if (!/^\d{12}$/.test(hs)) {
+            sumu_pills(frm, [{ label: hs ? __("HS code {0} is not 12 digits", [hs]) : __("HS code missing"), colour: "red" }]);
         } else {
-            const ok = /^\d{12}$/.test(hs);
-            sumu_pills(frm, [ok ? { label: __("HS code {0} ✓", [hs]), colour: "green" } : { label: __("HS code missing"), colour: "red" }]);
+            frappe.call({
+                method: "erpnext_sumu_einvoice.utils.item.hs_code_status",
+                args: { code: hs },
+                callback(r) {
+                    const ok = r.message && r.message.published;
+                    sumu_pills(frm, [ok
+                        ? { label: __("HS code {0} ✓", [hs]), colour: "green" }
+                        : { label: __("HS code {0} is not on Oman's published list", [hs]), colour: "red" }]);
+                },
+            });
         }
     },
     sumu_item_type(frm) {

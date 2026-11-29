@@ -29,6 +29,9 @@ from erpnext_sumu_einvoice.sumu.mapping import (
 OMAN_TZ = ZoneInfo("Asia/Muscat")
 OMAN_STANDARD_VAT_RATE = 5
 TOTALS_TOLERANCE = 0.011
+# SUMU issues an invoice only within this many minutes of its issue time (Oman time); later it is kept
+# as a draft. B2B and B2G are real time (1 hour), B2C has 24 hours.
+LATE_LIMIT_MIN = {"b2b": 60, "b2c": 24 * 60}
 NOTE_MAX = 1000
 DEFAULT_REMARKS = ("no remarks",)
 
@@ -650,6 +653,11 @@ def presend_check(doc):
                 problems.append(
                     _("Item {0}: set a 12-digit Oman HS Code (SUMU E-Invoicing tab of the item).").format(item.name)
                 )
+            elif not hs_code_published(hs):
+                problems.append(
+                    _("Item {0}: HS code {1} is not on Oman's published list. Choose a code from the list "
+                      "(SUMU E-Invoicing tab of the item).").format(item.name, hs)
+                )
         else:
             svc = item.get("sumu_service_type") or (item.get("sumu_service_type_code") or "").strip()
             if not svc:
@@ -666,6 +674,45 @@ def presend_check(doc):
     # keep order, drop duplicates
     seen = set()
     return [p for p in problems if not (p in seen or seen.add(p))], payload
+
+
+def hs_code_published(code):
+    """True when the code is on SUMU's published Oman HS list. If the list hasn't been downloaded yet
+    (Sync HS Codes), SUMU's own validation decides, so the code is accepted here."""
+    if not frappe.db.count("SUMU HS Code"):
+        return True
+    return bool(frappe.db.exists("SUMU HS Code", {"code": code, "is_active": 1}))
+
+
+def late_problem(doc, tx_type=None):
+    """A message when the invoice's issue time is already past SUMU's submission window, else None.
+    Such an invoice would only be kept as a draft at SUMU."""
+    tx_type = tx_type or resolve_transaction_type(doc)
+    limit = LATE_LIMIT_MIN.get(tx_type, 60)
+    minutes = minutes_since_issue(doc)
+    if minutes <= limit:
+        return None
+    hours = minutes / 60.0
+    age = _("{0} hours").format(round(hours, 1)) if hours >= 1.5 else _("{0} minutes").format(int(minutes))
+    window = _("1 hour") if tx_type == "b2b" else _("24 hours")
+    return _(
+        "The posting date and time are {0} ago, past SUMU's {1} limit for {2} invoices, so SUMU would keep it "
+        "as a draft. Untick Edit Posting Date and Time (or set the current time) and save."
+    ).format(age, window, tx_type.upper())
+
+
+def invoice_warnings(doc):
+    """Things that don't stop the e-invoice but that the user should know before submitting."""
+    warnings = []
+    if not doc.get("customer"):
+        return warnings
+    customer = frappe.get_cached_doc("Customer", doc.customer)
+    if resolve_transaction_type(doc, customer) == "b2c" and customer.get("customer_type") == "Company":
+        warnings.append(
+            _("Customer {0} is a company but has no VAT number, so this goes as a B2C simplified invoice. "
+              "If the customer is VAT-registered, add its VAT number (Tax ID) first.").format(customer.name)
+        )
+    return warnings
 
 
 def presend_problems(doc):

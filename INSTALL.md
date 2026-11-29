@@ -127,7 +127,7 @@ why it can't register, and the 5-minute changes feed keeps everything up to date
 
 Every 5 minutes: send due queued invoices, read the SUMU changes feed. Every 15 minutes: refresh invoices that
 are not final, download PDF / XML / Tax Data Document. Weekly: HS codes and service types. Transient SUMU
-errors (network, 5xx, 429) are retried after 5, 15, 60 minutes with the same Idempotency-Key and body, and stop
+errors (network, 5xx, 429) are retried after 2, 5, 10, 20 and 30 minutes (the queue runs every minute, so a retry still fits SUMU's 1-hour B2B window) with the same Idempotency-Key and body, and stop
 after 5 failures; 4xx answers are never retried automatically.
 
 ## Developer tools (sandbox only)

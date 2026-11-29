@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.1 (2026-11-29)
+
+- Supplier e-invoices received by webhook (`document.received`) now show their total straight away:
+  the event has only the net amount and the VAT, so the total is net + VAT (it showed 0.000 until
+  "Fetch from SUMU").
+- The supplier's name is filled from the invoice XML when SUMU only sent a VAT number and Peppol ID.
+- Amounts are no longer overwritten with zeros when an update carries no amounts.
+- Tested live on the SUMU sandbox: inbound through the changes feed and through the webhook, both
+  turned into Purchase Invoices.
+
 ## 1.4.0 (2026-11-29)
 
 - Supports ERPNext / Frappe v15 and v16. Tested end to end on both against the SUMU sandbox.

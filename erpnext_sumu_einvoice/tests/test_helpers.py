@@ -58,6 +58,51 @@ class TestHelpers(SumuTestCase):
         self.assertEqual(parsed["lines"][0]["rate"], 5.0)
 
 
+class TestInboundMapping(SumuTestCase):
+    """document.received has no gross total and no sender name."""
+
+    def test_webhook_summary_total_is_net_plus_vat(self):
+        from erpnext_sumu_einvoice.utils.inbound import _vals_from_transaction
+
+        data = {
+            "document_id": "d51c8b3a",
+            "direction": "inbound",
+            "sender": {"participant_id": "0248:OM1100000001", "vat_id": "OM1100000001"},
+            "summary": {"invoice_number": "EINV-1", "currency": "OMR", "total_excluding_tax": "108", "total_tax": "5.4"},
+        }
+        vals = _vals_from_transaction(data, None)
+        self.assertEqual((vals["net_amount"], vals["vat_amount"], vals["total_amount"]), (108.0, 5.4, 113.4))
+
+    def test_feed_gross_total_wins(self):
+        from erpnext_sumu_einvoice.utils.inbound import _vals_from_transaction
+
+        totals = {"total_excluding_tax": 100, "total_tax": 5, "total_including_tax": 105.5}
+        vals = _vals_from_transaction({"direction": "inbound", "totals": totals}, None)
+        self.assertEqual(vals["total_amount"], 105.5)
+
+    def test_no_amounts_does_not_zero_existing(self):
+        from erpnext_sumu_einvoice.utils.inbound import _vals_from_transaction
+
+        vals = _vals_from_transaction({"direction": "inbound", "invoice_number": "X-1"}, None)
+        self.assertNotIn("total_amount", vals)
+
+    def test_sender_name_filled_from_xml(self):
+        from erpnext_sumu_einvoice.utils.inbound import _fill_sender_from_xml
+
+        saved = {}
+
+        class Doc(dict):
+            def db_set(self, vals, update_modified=False):
+                saved.update(vals)
+
+        xml = (Path(__file__).parent / "data" / "pint_om_invoice.xml").read_bytes()
+        _fill_sender_from_xml(Doc(sender_name=None, sender_vat_id="OM1100000001"), xml)
+        self.assertEqual(saved.get("sender_name"), "Test Supplier LLC")
+        saved.clear()
+        _fill_sender_from_xml(Doc(sender_name="Known", sender_vat_id="OM1100000001"), xml)
+        self.assertEqual(saved, {})
+
+
 class TestWebhookSignature(SumuTestCase):
     """T13 (H1)"""
 

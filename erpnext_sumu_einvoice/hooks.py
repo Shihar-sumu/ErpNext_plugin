@@ -6,7 +6,7 @@ app_publisher = "OceanGate for Smart Technologies LLC"
 app_description = "Oman Fawtara e-invoicing over Peppol through the SUMU API"
 app_email = "support@joinsumu.com"
 app_license = "mit"
-app_version = "1.4.0"
+app_version = "1.4.1"
 
 required_apps = ["erpnext"]
 

@@ -58,6 +58,13 @@ def _vals_from_transaction(item, company):
         "vat_amount": flt(totals.get("total_tax") or summary.get("total_tax")),
         "total_amount": flt(totals.get("total_including_tax") or summary.get("total_including_tax") or item.get("total_amount")),
     }
+    if not vals["total_amount"] and (vals["net_amount"] or vals["vat_amount"]):
+        # document.received carries only the tax-exclusive amount and the tax (no gross total)
+        vals["total_amount"] = flt(vals["net_amount"] + vals["vat_amount"], 3)
+    if not vals["net_amount"] and not vals["vat_amount"] and not vals["total_amount"]:
+        # nothing known yet: don't overwrite amounts with zeros
+        for key in ("net_amount", "vat_amount", "total_amount"):
+            vals.pop(key)
     if not vals.get("sender_name") and vals.get("sender_vat_id"):
         vals["sender_name"] = frappe.db.get_value(
             "Supplier", {"tax_id": vals["sender_vat_id"], "disabled": 0}, "supplier_name"
@@ -157,9 +164,30 @@ def _download_inbound_files(doc):
         save_file(filename, response.content, "SUMU Inbound Document", doc.name, is_private=1)
         if kind == "invoice.xml":
             doc.db_set("has_xml", 1, update_modified=False)
+            _fill_sender_from_xml(doc, response.content)
         if kind == "invoice.pdf":
             doc.db_set("has_pdf", 1, update_modified=False)
     return "; ".join(errors)
+
+
+def _fill_sender_from_xml(doc, xml_bytes):
+    """SUMU's feed and webhook carry only the sender's VAT number and Peppol ID; the supplier's name
+    is in the invoice XML. Fill what is still empty."""
+    if doc.get("sender_name") and doc.get("sender_vat_id"):
+        return
+    try:
+        from erpnext_sumu_einvoice.utils.ubl_import import parse_ubl
+
+        parsed = parse_ubl(xml_bytes)
+    except Exception:
+        return
+    vals = {}
+    if not doc.get("sender_name") and parsed.get("supplier_name"):
+        vals["sender_name"] = parsed["supplier_name"][:140]
+    if not doc.get("sender_vat_id") and parsed.get("supplier_vat"):
+        vals["sender_vat_id"] = parsed["supplier_vat"]
+    if vals:
+        doc.db_set(vals, update_modified=False)
 
 
 def _record_download_result(name, error):

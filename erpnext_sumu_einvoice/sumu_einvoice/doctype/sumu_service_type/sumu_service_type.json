@@ -1,0 +1,73 @@
+{
+  "autoname": "field:code",
+  "doctype": "DocType",
+  "engine": "InnoDB",
+  "field_order": [
+    "code",
+    "description",
+    "is_active"
+  ],
+  "fields": [
+    {
+      "fieldname": "code",
+      "fieldtype": "Data",
+      "label": "Code",
+      "reqd": 1,
+      "unique": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "description",
+      "fieldtype": "Small Text",
+      "label": "Description",
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "is_active",
+      "fieldtype": "Check",
+      "label": "Active",
+      "default": "1"
+    }
+  ],
+  "module": "Sumu Einvoice",
+  "name": "SUMU Service Type",
+  "search_fields": "code,description",
+  "sort_field": "code",
+  "sort_order": "ASC",
+  "title_field": "description",
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 1
+    },
+    {
+      "role": "Accounts Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1
+    },
+    {
+      "role": "Accounts User",
+      "read": 1
+    },
+    {
+      "role": "Sales User",
+      "read": 1
+    },
+    {
+      "role": "Stock User",
+      "read": 1
+    },
+    {
+      "role": "Stock Manager",
+      "read": 1
+    },
+    {
+      "role": "Item Manager",
+      "read": 1
+    }
+  ]
+}

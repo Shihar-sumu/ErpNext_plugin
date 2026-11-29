@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <cbc:CustomizationID>urn:peppol:pint:billing-1@om-1</cbc:CustomizationID>
+  <cbc:ProfileID>urn:peppol:bis:billing</cbc:ProfileID>
+  <cbc:ID>SUP-2026-0042</cbc:ID>
+  <cbc:UUID>3f6e2b1c-6a1d-5e4b-9c33-0a1b2c3d4e5f</cbc:UUID>
+  <cbc:IssueDate>2026-10-20</cbc:IssueDate>
+  <cbc:DocumentCurrencyCode>OMR</cbc:DocumentCurrencyCode>
+  <cac:AccountingSupplierParty>
+    <cac:Party>
+      <cbc:EndpointID schemeID="0248">OM1100000001</cbc:EndpointID>
+      <cac:PartyLegalEntity><cbc:RegistrationName>Test Supplier LLC</cbc:RegistrationName></cac:PartyLegalEntity>
+      <cac:PartyTaxScheme><cbc:CompanyID>OM1100000001</cbc:CompanyID></cac:PartyTaxScheme>
+    </cac:Party>
+  </cac:AccountingSupplierParty>
+  <cac:LegalMonetaryTotal>
+    <cbc:PayableAmount currencyID="OMR">10.500</cbc:PayableAmount>
+  </cac:LegalMonetaryTotal>
+  <cac:InvoiceLine>
+    <cbc:InvoicedQuantity>2</cbc:InvoicedQuantity>
+    <cac:Item><cbc:Name>Test widget</cbc:Name></cac:Item>
+    <cac:Price><cbc:PriceAmount currencyID="OMR">5.000</cbc:PriceAmount></cac:Price>
+  </cac:InvoiceLine>
+</Invoice>

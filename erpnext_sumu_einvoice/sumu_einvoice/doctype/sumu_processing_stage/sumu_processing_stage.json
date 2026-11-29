@@ -1,0 +1,17 @@
+{
+  "doctype": "DocType",
+  "engine": "InnoDB",
+  "field_order": ["sequence", "stage_name", "result", "at", "message"],
+  "fields": [
+    {"fieldname": "sequence", "fieldtype": "Int", "in_list_view": 1, "label": "#"},
+    {"fieldname": "stage_name", "fieldtype": "Data", "in_list_view": 1, "label": "Stage", "reqd": 1},
+    {"fieldname": "result", "fieldtype": "Select", "in_list_view": 1, "label": "Result", "options": "done\npending\nfailed"},
+    {"fieldname": "at", "fieldtype": "Datetime", "in_list_view": 1, "label": "At"},
+    {"fieldname": "message", "fieldtype": "Small Text", "label": "Message"}
+  ],
+  "istable": 1,
+  "module": "Sumu Einvoice",
+  "name": "SUMU Processing Stage",
+  "permissions": [],
+  "track_changes": 0
+}

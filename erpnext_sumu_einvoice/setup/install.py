@@ -1,6 +1,7 @@
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
+from erpnext_sumu_einvoice.setup.buying_sidebar import add_to_buying_sidebar, remove_from_buying_sidebar
 from erpnext_sumu_einvoice.setup.custom_fields import CUSTOM_FIELDS
 
 
@@ -25,6 +26,7 @@ def _site_settings():
 def after_install():
     _apply_custom_fields()
     _site_settings()
+    add_to_buying_sidebar()
     frappe.db.commit()  # nosemgrep
 
 
@@ -35,6 +37,11 @@ def after_migrate():
 
     repair_company_tab()
     _bootstrap_service_types()
+    add_to_buying_sidebar()
+
+
+def before_uninstall():
+    remove_from_buying_sidebar()
 
 
 def _bootstrap_service_types():

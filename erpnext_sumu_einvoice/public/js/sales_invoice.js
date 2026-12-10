@@ -110,7 +110,9 @@
             const p = frappe.set_route(...route);
             if (fix.field) {
                 Promise.resolve(p).then(() => setTimeout(() => {
-                    if (window.cur_frm && cur_frm.fields_dict[fix.field]) cur_frm.scroll_to_field(fix.field);
+                    // the form just opened, from Frappe's form registry (not the deprecated global)
+                    const target = (frappe.views.formview[route[1]] || {}).frm;
+                    if (target && target.fields_dict[fix.field]) target.scroll_to_field(fix.field);
                 }, 900));
             }
         } else if (fix.field) {

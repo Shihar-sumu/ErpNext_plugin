@@ -16,7 +16,9 @@ bench --site yoursite.com migrate
 bench restart
 ```
 
-When you log in, look for the **SUMU E-Invoicing** workspace or search for “SUMU” in the awesome bar.
+When you log in, look for the **SUMU E-Invoicing** workspace or search for “SUMU” in the awesome bar. On
+ERPNext v16, received e-invoices are also under **Buying → SUMU Inbound Documents** (after Purchase
+Invoice); the list's **Sync from SUMU** button checks SUMU for new ones right away.
 
 ## Docker (frappe_docker)
 

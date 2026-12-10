@@ -217,7 +217,9 @@
       "read_only": 1
     }
   ],
+  "in_create": 1,
   "module": "Sumu Einvoice",
+  "modified": "2026-12-10 12:00:00.000000",
   "name": "SUMU Inbound Document",
   "permissions": [
     {

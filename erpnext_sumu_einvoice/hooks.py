@@ -15,6 +15,7 @@ jinja = {"methods": ["erpnext_sumu_einvoice.utils.print_qr.sumu_fawtara_qr"]}
 
 after_install = "erpnext_sumu_einvoice.setup.install.after_install"
 after_migrate = "erpnext_sumu_einvoice.setup.install.after_migrate"
+before_uninstall = "erpnext_sumu_einvoice.setup.install.before_uninstall"
 before_tests = "erpnext_sumu_einvoice.tests.utils.before_tests"
 
 doc_events = {

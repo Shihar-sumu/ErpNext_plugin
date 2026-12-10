@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.4.3 (2026-12-10)
+
+Received documents.
+
+- SUMU Inbound Documents can no longer be created by hand (they only come from SUMU). The list has a
+  **Sync from SUMU** button instead: it reads SUMU's changes for the companies you can see and shows how
+  many new documents arrived. Anyone who can see the list can use it; it only reads.
+- **SUMU Inbound Documents** is added to ERPNext's Buying sidebar, right after Purchase Invoice, on
+  ERPNext v16 (16.5 and 16.60 tested). It is added the way a site admin would add it, so ERPNext's files
+  aren't touched and an admin's own sidebar changes are kept; an admin can remove it. Uninstalling the
+  app removes it. ERPNext v15 has no such sidebar, so nothing changes there.
+- Test fix for ERPNext v15 (a test customer needs a customer group that isn't a group).
+
 ## 1.4.2 (2026-11-29)
 
 User-flow review fixes.

@@ -359,3 +359,12 @@ updated,حُدّث
 {0} minutes,{0} دقائق
 {0} of {1} done,اكتمل {0} من {1}
 {0} {1} has no VAT on this invoice. On an Oman e-invoice a charge is taxed like the goods (5%). Make the VAT row apply to it (e.g. charge type 'On Previous Row Total' after the charge row) or add it as an item line.,{0} {1} بدون ضريبة في هذه الفاتورة. في الفاتورة الإلكترونية العمانية تخضع الرسوم للضريبة كالبضائع (5%). اجعل سطر الضريبة يشملها (مثلاً نوع الرسم 'على إجمالي السطر السابق' بعد سطر الرسم) أو أضفها كسطر صنف.
+Sync from SUMU,مزامنة من SUMU
+Checking SUMU for new documents…,جارٍ التحقق من وجود مستندات جديدة في SUMU…
+Some companies could not be checked:,تعذّر التحقق من بعض الشركات:
+{0} new document(s) received from SUMU.,تم استلام {0} مستند/مستندات جديدة من SUMU.
+No new documents from SUMU.,لا توجد مستندات جديدة من SUMU.
+You are not allowed to see SUMU Inbound Documents.,غير مسموح لك بعرض مستندات SUMU الواردة.
+No company is connected to SUMU yet. Set it up in Company → SUMU E-Invoicing.,لا توجد شركة متصلة بـ SUMU بعد. أعدّها من الشركة ← SUMU E-Invoicing.
+{0}: {1},{0}: {1}
+SUMU Inbound Documents,مستندات SUMU الواردة

@@ -43,7 +43,10 @@ class TestFlowFixes(SumuTestCase):
         name = "SUMU Test VAT Follow"
         if frappe.db.exists("Customer", name):
             frappe.delete_doc("Customer", name, force=1)
-        c = frappe.get_doc({"doctype": "Customer", "customer_name": name, "tax_id": "OM1100000001"}).insert()
+        group = frappe.db.get_value("Customer Group", {"is_group": 0})  # v15 refuses a group as the customer's group
+        c = frappe.get_doc(
+            {"doctype": "Customer", "customer_name": name, "tax_id": "OM1100000001", "customer_group": group}
+        ).insert()
         self.assertEqual(c.sumu_peppol_id, "0248:OM1100000001")
         c.tax_id = "OM1100000002"
         c.save()
